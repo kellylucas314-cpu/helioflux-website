@@ -1,0 +1,4 @@
+out/*.webm
+out/*-video/
+out/*-f[1-9].png
+out/*.json
