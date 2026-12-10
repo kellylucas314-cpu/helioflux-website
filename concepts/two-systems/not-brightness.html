@@ -381,8 +381,8 @@ p { margin: 0; text-wrap: pretty; }
   function brightEven(time) { return 1 + 0.03 * Math.sin(TWO_PI * PULSE_F * time); }
   function brightBursty(S, time) {
     var b = 0.99 + 0.007 * Math.sin(TWO_PI * 0.21 * time) + 0.005 * Math.sin(TWO_PI * 0.37 * time + 2);
-    for (var i = 0; i < S.bursts.length; i++) b += 0.04 * S.bursts[i].a * spike(time - S.bursts[i].tb);
-    return b;
+    for (var i = 0; i < S.bursts.length; i++) b += 0.035 * S.bursts[i].a * spike(time - S.bursts[i].tb);
+    return b > 1.03 ? 1.03 : b;   // it never swells past the even light's peak
   }
   function spikes(S, tau) {
     var v = 0;
