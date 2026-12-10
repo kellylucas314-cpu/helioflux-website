@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pattern emerges</title>
+<meta name="description" content="Concept prototype for the HelioFlux homepage figure: single photons rain onto a night chart and LuminAI draws the ridge of the pattern they form.">
+<style>
+/* Live site styles, copied from assets/next/next.css and assets/next/home.css so the section looks as it does on helioflux.co.
+   Only the figure (.pattern-art) is new. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/PlusJakartaSans-Variable.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("fonts/DMSans-Variable.ttf") format("truetype");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #f5f0eb;
+  --wash: #cfe5ec;
+  --ink: #0f1c2e;
+  --text: #16263A;
+  --muted: #56606e;
+  --rule: #e2dbd0;
+  --rule-strong: #bfb6a8;
+  --line: rgba(15, 28, 46, .24);
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 8h12.5M9 3l5 5-5 5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --cyan: #489EBE;
+  --cyan-hover: #5CB1D1;
+  --teal: #006d8b;
+  --night: #082432;
+  --on-night: rgba(255, 255, 255, .88);
+  --on-night-muted: rgba(255, 255, 255, .6);
+  --teal-night: #489EBE;
+  --rule-night: rgba(255, 255, 255, .14);
+  --line-night: rgba(255, 255, 255, .4);
+  --display: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "DM Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --r-control: 50px;
+  --max: 1240px;
+  --gutter: clamp(20px, 4.4vw, 56px);
+  --section: clamp(88px, 10vw, 152px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.65;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img, svg, video, canvas { display: block; max-width: 100%; }
+a { color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
+.night :focus-visible { outline-color: var(--teal-night); }
+
+.shell { width: min(100% - var(--gutter) * 2, var(--max)); margin-inline: auto; }
+
+/* Type */
+h1, h2, h3, h4 {
+  font-family: var(--display);
+  color: var(--ink);
+  font-weight: 400;
+  letter-spacing: -.022em;
+  margin: 0;
+  text-wrap: balance;
+}
+h2 { font-size: clamp(34px, 4.1vw, 58px); line-height: 1.08; letter-spacing: -.026em; }
+h3 { font-size: clamp(23px, 2.1vw, 30px); line-height: 1.18; letter-spacing: -.022em; }
+h4 { font-size: 20px; line-height: 1.3; letter-spacing: -.01em; font-weight: 400; }
+p { margin: 0; text-wrap: pretty; }
+.lead { font-size: clamp(19px, 1.55vw, 22px); line-height: 1.55; color: var(--text); }
+
+/* Buttons */
+.button {
+  --chip: 36px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 16px;
+  min-height: 50px; padding: 0 30px;
+  border: 1px solid var(--ink); border-radius: var(--r-control);
+  background: var(--ink); color: var(--paper);
+  font: 500 15px/1 var(--display); letter-spacing: .01em; text-decoration: none;
+  transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+  cursor: pointer;
+}
+.button:has(.arrow) { padding-right: 6px; }
+.button:hover { background: var(--text); border-color: var(--text); color: var(--paper); }
+.button .arrow {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: var(--chip); height: var(--chip); border-radius: 50%;
+  background: var(--paper); color: var(--ink); font-size: 0;
+  transition: background .2s var(--ease), color .2s var(--ease);
+}
+.button .arrow::before {
+  content: ""; width: 14px; height: 14px; background: currentColor;
+  -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+  transition: transform .25s var(--ease);
+}
+.button:hover .arrow::before { transform: translateX(2px); }
+.button-quiet { background: transparent; border-color: var(--line); color: var(--ink); }
+.button-quiet .arrow { background: var(--ink); color: var(--paper); }
+.button-quiet:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
+.button-quiet:hover .arrow { background: var(--teal); }
+.night .button { background: var(--cyan); border-color: var(--cyan); color: var(--night); }
+.night .button .arrow { background: var(--night); color: var(--cyan); }
+.night .button:hover { background: var(--cyan-hover); border-color: var(--cyan-hover); color: var(--night); }
+.night .button-quiet { background: transparent; border-color: var(--line-night); color: var(--on-night); }
+.night .button-quiet .arrow { background: var(--cyan); color: var(--night); }
+.night .button-quiet:hover { background: rgba(255,255,255,.06); border-color: var(--on-night); color: var(--on-night); }
+.night .button-quiet:hover .arrow { background: var(--cyan-hover); }
+
+/* Sections */
+.section { padding-block: var(--section); }
+.night { background: var(--night); color: var(--on-night); }
+.night h1, .night h2, .night h3, .night h4 { color: var(--on-night); }
+.night a:not(.button) { color: var(--teal-night); }
+.split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+
+/* Reveal on scroll */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  .js .reveal.is-in { opacity: 1; transform: none; }
+  .js .night .reveal { background-color: transparent; }
+}
+
+/* We built the tool to read it (home.css) */
+.home-page .home-scan { padding-block: clamp(72px, 8vw, 120px); }
+.home-page .home-tool.night .soft { color: var(--cyan); }
+.home-tool.night .lead { color: var(--on-night); }
+.home-tool.night .home-systems .signal-path h4 { color: #fff; }
+.home-tool.night .home-systems .signal-path .signal-path__role { color: var(--cyan); }
+.home-tool.night .signal-path__system p:not([class]) { color: var(--on-night); }
+.home-tool.night :is(.system-kind, .system-status) { color: var(--teal-night); }
+.home-tool.night .signal-path__system + .signal-path__system { border-color: var(--rule-night); }
+#how-it-works .split { display: block; max-width: 820px; margin-inline: auto; text-align: center; }
+#how-it-works .split h2 { text-wrap: balance; }
+#how-it-works .split .lead { margin: 22px auto 0; max-width: 48ch; text-wrap: pretty; }
+.home-systems-title { margin: 0 0 clamp(24px, 3vw, 36px); text-align: center; font-size: clamp(26px, 2.6vw, 36px); }
+.home-two-systems { margin-top: clamp(64px, 8vw, 112px); }
+.home-systems .signal-path { max-width: 1040px; margin: 0 auto; }
+.signal-path__art { position: relative; max-width: 1040px; margin: clamp(8px, 1.5vw, 20px) auto 0; }
+.home-systems { margin-top: clamp(40px, 5vw, 64px); }
+.home-systems .signal-path__systems { border-top: 0; }
+.signal-path__systems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule-strong); }
+.signal-path__system { display: flex; flex-direction: column; padding: 0 clamp(20px, 3vw, 40px); }
+.signal-path__system:first-child { padding-left: 0; }
+.signal-path__system:last-child { padding-right: 0; }
+.signal-path__system + .signal-path__system { border-left: 1px solid var(--rule); }
+.system-kind, .system-status { margin: 0; font: 600 12px/1.4 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+.home-systems .signal-path h4 { margin: 10px 0 6px; font: 400 clamp(28px, 2.6vw, 36px)/1.1 var(--display); letter-spacing: -.02em; color: var(--ink); }
+.home-systems .signal-path .signal-path__role { margin: 0 0 16px; font: 400 clamp(24px, 2.1vw, 28px)/1.25 var(--display); letter-spacing: -.01em; color: var(--cyan); }
+.signal-path__system p:not([class]) { margin: 0 0 24px; font-size: 17px; line-height: 1.6; color: var(--text); }
+.system-status { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.system-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); }
+.home-systems .home-research-link { margin-top: clamp(40px, 5vw, 56px); text-align: center; }
+.home-research-link { margin-top: 32px; }
+@media (max-width: 760px) {
+  .signal-path__systems { grid-template-columns: 1fr; }
+  .signal-path__system, .signal-path__system:first-child, .signal-path__system:last-child { padding: 24px 0; }
+  .signal-path__system:first-child { padding-top: 0; }
+  .signal-path__system + .signal-path__system { border-left: 0; border-top: 1px solid var(--rule); }
+  .signal-path__art { margin-inline: calc(var(--gutter) * -1); }
+  .home-tool.night .signal-path__system + .signal-path__system { border-top-color: var(--rule-night); }
+}
+
+/* The new figure: a night chart. Photons land as pale dots; LuminAI draws the ridge of their pattern.
+   It sits straight on the section ground, no box. The pause control is for keyboards only. */
+.pattern-art canvas { width: 100%; height: auto; aspect-ratio: 1040 / 420; }
+.pattern-art figcaption { margin-top: 18px; text-align: center; font: 400 15px/1.5 var(--body); color: var(--on-night-muted); }
+.pattern-art .pause {
+  position: absolute; top: 8px; right: 8px;
+  width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  margin: 0; padding: 0; border: 1px solid var(--line-night); border-radius: var(--r-control);
+  background: var(--night); color: var(--on-night);
+  font: 500 13px/1 var(--display); letter-spacing: .01em; cursor: pointer;
+}
+.pattern-art .pause:focus-visible {
+  width: auto; height: auto; overflow: visible; clip: auto; clip-path: none;
+  min-height: 36px; padding: 0 16px;
+}
+@media (max-width: 760px) {
+  .pattern-art canvas { aspect-ratio: 390 / 320; }
+  .pattern-art figcaption { margin-top: 14px; padding-inline: var(--gutter); }
+  .pattern-art .pause { right: var(--gutter); }
+}
+</style>
+</head>
+<body class="home-page">
+  <section class="section home-scan home-tool night" id="how-it-works" aria-labelledby="scan-title">
+    <div class="shell">
+      <div class="split">
+        <h2 id="scan-title">We built the tool to read it.</h2>
+        <p class="lead">So a doctor could see cancer by its light, long before it’s big enough to show on a scan. The early findings are peer-reviewed, the research prototypes are built, and the clinical version is in development.</p>
+      </div>
+      <div class="home-two-systems" id="two-systems">
+        <h3 class="home-systems-title" id="systems-title">Two systems. <span class="soft">One signal.</span></h3>
+        <figure class="signal-path__art pattern-art">
+          <canvas role="img" aria-label="Chart. Single photons land as pale dots on a dark field and build up into a wavy band. A cyan ridge line with faint contours is drawn through the crest of the band."></canvas>
+          <button class="pause" type="button" aria-pressed="false">Pause animation</button>
+          <figcaption>Thousands of single photons. One pattern.</figcaption>
+        </figure>
+      </div>
+      <div class="home-systems">
+        <div class="signal-path reveal">
+          <div class="signal-path__systems">
+            <article class="signal-path__system">
+              <p class="system-kind">Hardware</p>
+              <h4>QSense&#8482;</h4>
+              <p class="signal-path__role">Counts the light.</p>
+              <p>A photon-counting sensor designed to record the faint light living tissue gives off on its own, in darkness, with no dye and no added radiation.</p>
+              <p class="system-status">Research prototype</p>
+            </article>
+            <article class="signal-path__system">
+              <p class="system-kind">Software</p>
+              <h4>LuminAI&#8482;</h4>
+              <p class="signal-path__role">Reads the pattern.</p>
+              <p>Software built on a decade of cell and animal data. It reads the color and timing of the signal, not only its brightness, distinguishing healthy tissue from cancer in real time.</p>
+              <p class="system-status">In development</p>
+            </article>
+          </div>
+        </div>
+        <p class="home-research-link"><a class="button button-quiet" href="https://helioflux.co/science.html#our-approach" target="_blank" rel="noopener">How QSense and LuminAI work <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+<script>
+/* Reveal on scroll, as the live site does. A timer backs it up so nothing waits at opacity 0. */
+(() => {
+  const items = document.querySelectorAll('.reveal');
+  const show = (el) => el.classList.add('is-in');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    items.forEach((el) => io.observe(el));
+  }
+  setTimeout(() => items.forEach(show), 1200);
+})();
+
+/* The pattern emerges.
+   QSense: single photons rain onto a night chart (time across, energy up), each a brief white flash that settles to a
+   pale dot. Their positions come from a hidden distribution, so a loose wavy band builds up. LuminAI: from six seconds
+   a thin cyan ridge is drawn through the crest of the density, with faint contours around it, revealed left to right.
+   Complete at sixteen seconds, held four, faded, restarted with a new hidden pattern. Reduced motion draws the end state. */
+(() => {
+  const art = document.querySelector('.pattern-art');
+  const canvas = art.querySelector('canvas');
+  const button = art.querySelector('.pause');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Timeline in seconds
+  const RAIN = 16, READ_FROM = 6, HOLD = 4, FADE = 1.2, GAP = .4;
+  const CYCLE = RAIN + HOLD + FADE + GAP;
+  const FLASH = .42;
+  const MAXN = 2700;                       // 2500 in the rain plus a trickle during the hold
+
+  const CYAN = '72,158,190', PALE = '141,180,222';
+  const FONT = '600 11px "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif';
+  const TRACK = 1.54;                      // .14em at 11px
+  const QSENSE = 'QSENSE', COUNTS = 'COUNTS', READS = 'LUMINAI READS';
+
+  // Density grid in normalized plot space (u across, v down)
+  const C = 120, R = 44;
+  const counts = new Float32Array(C * R), pass = new Float32Array(C * R), smooth = new Float32Array(C * R);
+  const kx = kernel(3), ky = kernel(1.6);
+  const rawR = new Float32Array(C), rawS = new Float32Array(C), wgt = new Float32Array(C);
+  const ridgeT = new Float32Array(C).fill(.5), sigT = new Float32Array(C).fill(.07);
+  const ridge = new Float32Array(C).fill(.5), sig = new Float32Array(C).fill(.07);
+  const px = new Float32Array(MAXN), py = new Float32Array(MAXN);
+
+  // Arrival flashes: a ring of recent landings
+  const FMAX = 512;
+  const fx = new Float32Array(FMAX), fy = new Float32Array(FMAX), ft = new Float32Array(FMAX);
+  let fHead = 0, fTail = 0;
+
+  const settled = document.createElement('canvas');
+  const sctx = settled.getContext('2d');
+  const charW = {};
+  let W = 0, H = 0, dpr = 1, phone = false, plotX0 = 0, plotW = 1, plotY0 = 0, plotH = 1, padX = 10;
+  let N = 2500, cycle = 0, clock = 0, landed = 0, lastCompute = -1, computedAt = -1, snap = true;
+  let inView = false, paused = reduce, frame = 0, last = 0;
+
+  function kernel(sigma) {
+    const r = Math.ceil(sigma * 3), k = new Float32Array(2 * r + 1);
+    let s = 0;
+    for (let i = -r; i <= r; i++) { const v = Math.exp(-(i * i) / (2 * sigma * sigma)); k[i + r] = v; s += v; }
+    for (let i = 0; i < k.length; i++) k[i] /= s;
+    return k;
+  }
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+  // The hidden distribution: a wavy band with a little spread and brightness variation, over a thin uniform background.
+  function generate(seed) {
+    const r = rng(seed);
+    const gauss = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.2832 * r());
+    const p1 = r(), p2 = r(), p3 = r(), p4 = r();
+    const mid = .5 + (r() - .5) * .08;
+    const center = (u) => mid + .15 * (.65 * Math.sin(6.2832 * (1.1 * u + p1)) + .35 * Math.sin(6.2832 * (2.3 * u + p2)));
+    const spread = (u) => .07 * (1 + .25 * Math.sin(6.2832 * (1.7 * u + p3)));
+    for (let k = 0; k < MAXN; k++) {
+      if (r() < .13) { px[k] = r(); py[k] = .04 + .92 * r(); continue; }
+      let u;
+      do { u = r(); } while (r() > .72 + .28 * Math.sin(6.2832 * (1.3 * u + p4)));
+      px[k] = u;
+      py[k] = clamp(center(u) + gauss() * spread(u), .02, .98);
+    }
+  }
+
+  const X = (u) => plotX0 + u * plotW;
+  const Y = (v) => plotY0 + v * plotH;
+
+  function stamp(k) {
+    sctx.beginPath();
+    sctx.arc(X(px[k]), Y(py[k]), 1.1, 0, 6.2832);
+    sctx.fill();
+  }
+  function restamp() {
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.clearRect(0, 0, settled.width, settled.height);
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sctx.fillStyle = 'rgba(' + PALE + ',.5)';
+    for (let k = 0; k < landed; k++) stamp(k);
+  }
+  function land(k, withFlash) {
+    const cx = Math.min(C - 1, (px[k] * C) | 0), cy = Math.min(R - 1, (py[k] * R) | 0);
+    counts[cy * C + cx] += 1;
+    stamp(k);
+    if (!withFlash) return;
+    fx[fHead] = X(px[k]); fy[fHead] = Y(py[k]); ft[fHead] = clock;
+    fHead = (fHead + 1) % FMAX;
+    if (fHead === fTail) fTail = (fTail + 1) % FMAX;
+  }
+
+  // LuminAI's reading: a smoothed density, then per column the center and spread of the band.
+  function blur() {
+    const rx = (kx.length - 1) / 2, ry = (ky.length - 1) / 2;
+    for (let i = 0; i < R; i++) {
+      const row = i * C;
+      for (let j = 0; j < C; j++) {
+        let s = 0;
+        for (let d = -rx; d <= rx; d++) { const jj = j + d; if (jj >= 0 && jj < C) s += counts[row + jj] * kx[d + rx]; }
+        pass[row + j] = s;
+      }
+    }
+    for (let j = 0; j < C; j++) {
+      for (let i = 0; i < R; i++) {
+        let s = 0;
+        for (let d = -ry; d <= ry; d++) { const ii = i + d; if (ii >= 0 && ii < R) s += pass[ii * C + j] * ky[d + ry]; }
+        smooth[i * C + j] = s;
+      }
+    }
+  }
+  function read() {
+    for (let j = 0; j < C; j++) {
+      let pmax = 0;
+      for (let i = 0; i < R; i++) { const v = smooth[i * C + j]; if (v > pmax) pmax = v; }
+      const cut = pmax * .3;
+      let sw = 0, sy = 0, syy = 0;
+      for (let i = 0; i < R; i++) {
+        const q = smooth[i * C + j] - cut;
+        if (q > 0) { const y = i + .5; sw += q; sy += q * y; syy += q * y * y; }
+      }
+      wgt[j] = sw;
+      if (sw > 0) { const m = sy / sw; rawR[j] = m / R; rawS[j] = Math.sqrt(Math.max(0, syy / sw - m * m)) / R; }
+    }
+    for (let j = 0; j < C; j++) {
+      let w = 0, a = 0, b = 0;
+      for (let d = -3; d <= 3; d++) {
+        const jj = j + d;
+        if (jj < 0 || jj >= C) continue;
+        const ww = wgt[jj] * (4 - Math.abs(d));
+        w += ww; a += rawR[jj] * ww; b += rawS[jj] * ww;
+      }
+      if (w > 0) { ridgeT[j] = a / w; sigT[j] = b / w; }
+    }
+  }
+  function sample(arr, u) {
+    const f = u * C - .5;
+    if (f <= 0) return arr[0];
+    if (f >= C - 1) return arr[C - 1];
+    const j = f | 0, t = f - j;
+    return arr[j] + (arr[j + 1] - arr[j]) * t;
+  }
+  // One curve at k spreads from the ridge, drawn from the left edge to the reading front
+  function curve(k, front) {
+    ctx.beginPath();
+    ctx.moveTo(X(0), Y(ridge[0] + k * sig[0]));
+    for (let j = 0; j < C; j++) {
+      const u = (j + .5) / C;
+      if (u >= front) break;
+      ctx.lineTo(X(u), Y(ridge[j] + k * sig[j]));
+    }
+    ctx.lineTo(X(front), Y(sample(ridge, front) + k * sample(sig, front)));
+  }
+
+  function measure(s) {
+    let w = 0;
+    for (let i = 0; i < s.length; i++) { const ch = s[i]; if (charW[ch] === undefined) charW[ch] = ctx.measureText(ch).width; w += charW[ch] + TRACK; }
+    return w - TRACK;
+  }
+  function tracked(s, x, y) {
+    for (let i = 0; i < s.length; i++) { const ch = s[i]; ctx.fillText(ch, x, y); x += charW[ch] + TRACK; }
+    return x;
+  }
+
+  function reset() {
+    cycle += 1;
+    generate(1013 + cycle * 7919);
+    counts.fill(0);
+    landed = 0; fHead = fTail = 0; lastCompute = -1; computedAt = -1; snap = true;
+    clock = 0;
+    N = phone ? 900 : 2500;
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.clearRect(0, 0, settled.width, settled.height);
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function step(dt) {
+    clock += dt;
+    if (clock >= CYCLE) { reset(); return; }
+    const rate = N / RAIN;
+    let target;
+    if (clock < RAIN) target = Math.min(N, Math.floor(clock * rate));
+    else target = Math.min(MAXN, N + Math.floor((clock - RAIN) * rate / 12));
+    while (landed < target) { land(landed, true); landed += 1; }
+    while (fTail !== fHead && clock - ft[fTail] >= FLASH) fTail = (fTail + 1) % FMAX;
+    if (landed > computedAt && clock - lastCompute >= .12) { blur(); read(); lastCompute = clock; computedAt = landed; if (snap) { ridge.set(ridgeT); sig.set(sigT); snap = false; } }
+    const a = 1 - Math.exp(-dt * 3);
+    for (let j = 0; j < C; j++) { ridge[j] += (ridgeT[j] - ridge[j]) * a; sig[j] += (sigT[j] - sig[j]) * a; }
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+    // Guide rules at a third and two thirds, the baseline, and its ticks
+    const base = Math.round(plotY0 + plotH) + .5;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,.07)';
+    ctx.beginPath();
+    for (let g = 1; g <= 2; g++) { const y = Math.round(plotY0 + plotH * g / 3) + .5; ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.22)';
+    ctx.beginPath();
+    ctx.moveTo(0, base); ctx.lineTo(W, base);
+    const ticks = phone ? 8 : 16;
+    for (let i = 0; i <= ticks; i++) { const x = Math.round(plotX0 + plotW * i / ticks) + .5; ctx.moveTo(x, base); ctx.lineTo(x, base + 5); }
+    ctx.stroke();
+
+    const fade = clock < RAIN + HOLD ? 1 : clamp(1 - (clock - RAIN - HOLD) / FADE, 0, 1);
+    const progress = clamp((clock - READ_FROM) / (RAIN - READ_FROM), 0, 1);
+
+    // QSense: what has landed, then the arrivals still flashing
+    ctx.globalAlpha = fade;
+    ctx.drawImage(settled, 0, 0, W, H);
+    for (let i = fTail; i !== fHead; i = (i + 1) % FMAX) {
+      const e = 1 - clamp((clock - ft[i]) / FLASH, 0, 1);
+      if (e <= 0) continue;
+      const x = fx[i], y = fy[i];
+      ctx.globalAlpha = e * e * .4 * fade;
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, y - 2 - 16 * e); ctx.lineTo(x, y - 2); ctx.stroke();
+      ctx.globalAlpha = e * .25 * fade;
+      ctx.fillStyle = 'rgb(' + PALE + ')';
+      ctx.beginPath(); ctx.arc(x, y, 2.5 + 5 * e, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = e * fade;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(x, y, 1 + 1.6 * e, 0, 6.2832); ctx.fill();
+    }
+
+    // LuminAI: contours around the band, the ridge through its crest, the reading point and its label
+    if (progress > 0) {
+      const front = progress;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(' + CYAN + ',' + (.16 * fade) + ')';
+      curve(2.9, front); ctx.stroke(); curve(-2.9, front); ctx.stroke();
+      ctx.strokeStyle = 'rgba(' + CYAN + ',' + (.32 * fade) + ')';
+      curve(1.6, front); ctx.stroke(); curve(-1.6, front); ctx.stroke();
+      ctx.globalAlpha = fade;
+      curve(0, front);
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(' + CYAN + ',.12)'; ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(' + CYAN + ',.95)'; ctx.stroke();
+
+      const penX = X(front), penV = sample(ridge, front), penS = sample(sig, front), penY = Y(penV);
+      const pen = progress < 1 ? 1 : clamp(1 - (clock - RAIN) / .6, 0, 1);
+      if (pen > 0) {
+        ctx.globalAlpha = pen * .18 * fade; ctx.fillStyle = 'rgb(' + CYAN + ')';
+        ctx.beginPath(); ctx.arc(penX, penY, 8, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = pen * fade; ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(penX, penY, 2.2, 0, 6.2832); ctx.fill();
+      }
+      const labelA = clamp((clock - READ_FROM) / .6, 0, 1) * fade;
+      if (labelA > 0) {
+        ctx.font = FONT; ctx.textBaseline = 'alphabetic';
+        const w = measure(READS);
+        const lx = clamp(penX - w / 2, padX, W - padX - w);
+        const ly = Y(penV - 2.9 * penS) - 14;
+        ctx.globalAlpha = labelA; ctx.fillStyle = 'rgb(' + CYAN + ')';
+        tracked(READS, lx, ly);
+      }
+    }
+
+    // QSense counts, on the baseline at the left
+    ctx.globalAlpha = 1;
+    ctx.font = FONT; ctx.textBaseline = 'alphabetic';
+    const ly = Math.round(plotY0 + plotH) + 22;
+    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    let x = tracked(QSENSE, plotX0, ly);
+    measure(' ');
+    x += charW[' '] + TRACK;
+    ctx.fillStyle = 'rgb(' + CYAN + ')';
+    tracked(COUNTS, x, ly);
+  }
+
+  function layout() {
+    const r = canvas.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    settled.width = canvas.width; settled.height = canvas.height;
+    phone = W < 600;
+    padX = phone ? 20 : 10;
+    plotX0 = padX; plotW = W - padX * 2;
+    plotY0 = phone ? 26 : 30; plotH = H - plotY0 - 34;
+    restamp();
+  }
+
+  function tick(now) {
+    frame = 0;
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
+    last = now;
+    step(dt); draw();
+    if (inView && !paused && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0; last = 0;
+    if (inView && !paused && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+
+  // The end state as one still: every photon down, the ridge and contours complete
+  function still() {
+    cycle = 0;
+    reset();
+    for (let k = 0; k < N; k++) land(k, false);
+    landed = N;
+    blur(); read(); ridge.set(ridgeT); sig.set(sigT);
+    clock = RAIN + 1;
+    draw();
+  }
+
+  button.addEventListener('click', () => {
+    paused = !paused;
+    button.setAttribute('aria-pressed', String(paused));
+    sync();
+  });
+  if (reduce) button.setAttribute('aria-pressed', 'true');
+
+  layout();
+  reset();
+  if (reduce) still(); else draw();
+  document.fonts.load(FONT).then(() => { for (const k in charW) delete charW[k]; if (!frame) draw(); }).catch(() => {});
+
+  new ResizeObserver(() => {
+    const r = canvas.getBoundingClientRect();
+    if (Math.round(r.width) === W && Math.round(r.height) === H) return;
+    layout();
+    if (reduce) still(); else draw();
+  }).observe(canvas);
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { rootMargin: '200px 0px' }).observe(art);
+  } else { inView = true; sync(); }
+  document.addEventListener('visibilitychange', sync);
+})();
+</script>
+</body>
+</html>

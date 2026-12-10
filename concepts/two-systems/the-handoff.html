@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The handoff</title>
+<meta name="description" content="Concept figure for the HelioFlux homepage: one recording line. QSense counts each photon as it arrives; past the seam, LuminAI reads the same events as three braided curves.">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ---------- Fonts and tokens (from the live next.css) ---------- */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/PlusJakartaSans-Variable.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("fonts/DMSans-Variable.ttf") format("truetype");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #f5f0eb;
+  --ink: #0f1c2e;
+  --text: #16263A;
+  --muted: #56606e;
+  --rule: #e2dbd0;
+  --rule-strong: #bfb6a8;
+  --line: rgba(15, 28, 46, .24);
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 8h12.5M9 3l5 5-5 5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --cyan: #489EBE;
+  --cyan-hover: #5CB1D1;
+  --teal: #006d8b;
+  --teal-display: #3a8aa8;
+  --night: #082432;
+  --on-night: rgba(255, 255, 255, .88);
+  --on-night-muted: rgba(255, 255, 255, .6);
+  --teal-night: #489EBE;
+  --rule-night: rgba(255, 255, 255, .14);
+  --line-night: rgba(255, 255, 255, .4);
+  --display: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "DM Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --r-control: 50px;
+  --max: 1240px;
+  --gutter: clamp(20px, 4.4vw, 56px);
+  --section: clamp(88px, 10vw, 152px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--on-night);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.65;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img, svg, video, canvas { display: block; max-width: 100%; }
+a { color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
+.night :focus-visible { outline-color: var(--teal-night); }
+
+.shell { width: min(100% - var(--gutter) * 2, var(--max)); margin-inline: auto; }
+
+/* ---------- Type ---------- */
+h1, h2, h3, h4 {
+  font-family: var(--display);
+  color: var(--ink);
+  font-weight: 400;
+  letter-spacing: -.022em;
+  margin: 0;
+  text-wrap: balance;
+}
+h2 { font-size: clamp(34px, 4.1vw, 58px); line-height: 1.08; letter-spacing: -.026em; }
+h3 { font-size: clamp(23px, 2.1vw, 30px); line-height: 1.18; letter-spacing: -.022em; }
+h4 { font-size: 20px; line-height: 1.3; letter-spacing: -.01em; font-weight: 400; }
+p { margin: 0; text-wrap: pretty; }
+.lead { font-size: clamp(19px, 1.55vw, 22px); line-height: 1.55; color: var(--text); }
+
+/* ---------- Buttons ---------- */
+.button {
+  --chip: 36px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 16px;
+  min-height: 50px; padding: 0 30px;
+  border: 1px solid var(--ink); border-radius: var(--r-control);
+  background: var(--ink); color: var(--paper);
+  font: 500 15px/1 var(--display); letter-spacing: .01em; text-decoration: none;
+  transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+  cursor: pointer;
+}
+.button:has(.arrow) { padding-right: 6px; }
+.button:hover { background: var(--text); border-color: var(--text); color: var(--paper); }
+.button .arrow {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: var(--chip); height: var(--chip); border-radius: 50%;
+  background: var(--paper); color: var(--ink); font-size: 0;
+  transition: background .2s var(--ease), color .2s var(--ease);
+}
+.button .arrow::before {
+  content: ""; width: 14px; height: 14px; background: currentColor;
+  -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+  transition: transform .25s var(--ease);
+}
+.button:hover .arrow::before { transform: translateX(2px); }
+.button-quiet { background: transparent; border-color: var(--line); color: var(--ink); }
+.button-quiet .arrow { background: var(--ink); color: var(--paper); }
+.night .button-quiet { background: transparent; border-color: var(--line-night); color: var(--on-night); }
+.night .button-quiet .arrow { background: var(--cyan); color: var(--night); }
+.night .button-quiet:hover { background: rgba(255,255,255,.06); border-color: var(--on-night); color: var(--on-night); }
+.night .button-quiet:hover .arrow { background: var(--cyan-hover); }
+
+/* ---------- Sections ---------- */
+.section { padding-block: var(--section); }
+.night { background: var(--night); color: var(--on-night); }
+.night h1, .night h2, .night h3, .night h4 { color: var(--on-night); }
+.night a:not(.button) { color: var(--teal-night); }
+.split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+
+/* ---------- Reveal on scroll (the site's pattern) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  .js .reveal.is-in { opacity: 1; transform: none; }
+  .js .reveal { background-color: var(--paper); }
+  .js .night .reveal { background-color: transparent; }
+}
+
+/* ---------- The two-systems section (from the live home.css) ---------- */
+.home-page .home-scan { padding-block: clamp(72px, 8vw, 120px); }
+.home-page .home-tool.night .soft { color: var(--cyan); }
+.home-tool.night .lead { color: var(--on-night); }
+.home-tool.night .home-systems .signal-path h4 { color: #fff; }
+.home-tool.night .home-systems .signal-path .signal-path__role { color: var(--cyan); }
+.home-tool.night .signal-path__system p:not([class]) { color: var(--on-night); }
+.home-tool.night :is(.system-kind, .system-status) { color: var(--teal-night); }
+.home-tool.night .signal-path__system + .signal-path__system { border-color: var(--rule-night); }
+#how-it-works .split { display: block; max-width: 820px; margin-inline: auto; text-align: center; }
+#how-it-works .split h2 { text-wrap: balance; }
+#how-it-works .split .lead { margin: 22px auto 0; max-width: 48ch; text-wrap: pretty; }
+.home-systems-title { margin: 0 0 clamp(24px, 3vw, 36px); text-align: center; font-size: clamp(26px, 2.6vw, 36px); }
+.home-two-systems { margin-top: clamp(64px, 8vw, 112px); }
+.home-systems .signal-path { max-width: 1040px; margin: 0 auto; }
+.home-systems { margin-top: clamp(40px, 5vw, 64px); }
+.home-systems .signal-path__systems { border-top: 0; }
+.signal-path__systems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule-strong); }
+.signal-path__system { display: flex; flex-direction: column; padding: 0 clamp(20px, 3vw, 40px); }
+.signal-path__system:first-child { padding-left: 0; }
+.signal-path__system:last-child { padding-right: 0; }
+.signal-path__system + .signal-path__system { border-left: 1px solid var(--rule); }
+.system-kind, .system-status { margin: 0; font: 600 12px/1.4 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+.home-systems .signal-path h4 { margin: 10px 0 6px; font: 400 clamp(28px, 2.6vw, 36px)/1.1 var(--display); letter-spacing: -.02em; color: var(--ink); }
+.home-systems .signal-path .signal-path__role { margin: 0 0 16px; font: 400 clamp(24px, 2.1vw, 28px)/1.25 var(--display); letter-spacing: -.01em; color: var(--teal-display); }
+.signal-path__system p:not([class]) { margin: 0 0 24px; font-size: 17px; line-height: 1.6; color: var(--text); }
+.system-status { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.system-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); }
+.home-systems .home-research-link { margin-top: clamp(40px, 5vw, 56px); text-align: center; }
+@media (max-width: 760px) {
+  .signal-path__systems { grid-template-columns: 1fr; }
+  .signal-path__system, .signal-path__system:first-child, .signal-path__system:last-child { padding: 24px 0; }
+  .signal-path__system:first-child { padding-top: 0; }
+  .signal-path__system + .signal-path__system { border-left: 0; border-top: 1px solid var(--rule); }
+  .home-tool.night .signal-path__system + .signal-path__system { border-top-color: var(--rule-night); }
+}
+
+/* ---------- The figure: the handoff ----------
+   One recording line on the night ground. Photons arrive at the left as ticks and travel right at a
+   constant speed. At the seam they are absorbed into the line, and on the far side the same events
+   come out as three braided curves, one per color class, with a dotted mean. On phones the figure
+   stands on end: photons enter at the top and travel down. All drawing is canvas; the seam, the two
+   system names and the two readouts are HTML so they stay crisp and selectable. */
+.handoff { position: relative; max-width: 1040px; margin: clamp(8px, 1.5vw, 20px) auto 0; }
+.handoff__stage { --vertical: 0; position: relative; height: 260px; }
+.handoff__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.handoff__label {
+  position: absolute; margin: 0; z-index: 1;
+  font: 600 11px/1.4 var(--display); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--teal-night); white-space: nowrap;
+}
+.handoff__seam { position: absolute; left: 55%; top: 26px; bottom: 50px; width: 1px; background: var(--rule-night); }
+.handoff__sys { top: 0; }
+.handoff__sys--q { left: 55%; transform: translateX(calc(-100% - 14px)); }
+.handoff__sys--l { left: 55%; margin-left: 14px; }
+.handoff__readout { bottom: 0; }
+.handoff__readout--count { left: 0; }
+.handoff__readout--pattern { right: 0; text-align: right; }
+.handoff__readout b {
+  display: block; margin-top: 3px;
+  font: 400 15px/1.3 var(--body); letter-spacing: 0; text-transform: none;
+  color: var(--on-night); font-variant-numeric: tabular-nums lining-nums;
+}
+.handoff figcaption {
+  margin: 22px auto 0; max-width: 62ch; text-align: center;
+  font-size: 14px; line-height: 1.5; color: var(--on-night-muted);
+}
+/* The pause control: present for keyboard users only, as on the live page */
+.handoff .pause {
+  position: absolute; top: 0; right: 0; z-index: 3;
+  min-height: 36px; padding: 0 14px;
+  border: 1px solid var(--line-night); border-radius: var(--r-control);
+  background: var(--night); color: var(--on-night);
+  font: 500 13px/1 var(--display); letter-spacing: .01em; cursor: pointer;
+}
+.handoff .pause:not(:focus-visible) {
+  width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .handoff__stage { --vertical: 1; height: 400px; }
+  .handoff__seam { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 1px; }
+  .handoff__sys--q { left: 0; top: auto; bottom: calc(50% + 10px); transform: none; }
+  .handoff__sys--l { left: 0; top: calc(50% + 10px); margin-left: 0; }
+  .handoff__readout--count { left: auto; right: 0; top: 0; bottom: auto; text-align: right; }
+  .handoff .pause { top: auto; right: auto; bottom: 0; left: 0; }
+}
+</style>
+</head>
+<body class="home-page">
+<main>
+  <section class="section home-scan home-tool night" id="how-it-works" aria-labelledby="scan-title">
+    <div class="shell">
+      <div class="split">
+        <h2 id="scan-title">We built the tool to read it.</h2>
+        <p class="lead">So a doctor could see cancer by its light, long before it’s big enough to show on a scan. The early findings are peer-reviewed, the research prototypes are built, and the clinical version is in development.</p>
+      </div>
+      <div class="home-two-systems" id="two-systems">
+        <h3 class="home-systems-title" id="systems-title">Two systems. <span class="soft">One signal.</span></h3>
+        <figure class="handoff reveal">
+          <div class="handoff__stage">
+            <canvas role="img" aria-label="A recording line. Photons arrive one at a time as small ticks and travel toward a seam labeled QSense and LuminAI. Past the seam the same counts become three braided curves, one for each color of light, with a dotted mean."></canvas>
+            <button class="pause" type="button" aria-pressed="false">Pause animation</button>
+            <span class="handoff__seam" aria-hidden="true"></span>
+            <p class="handoff__label handoff__sys handoff__sys--q">QSense</p>
+            <p class="handoff__label handoff__sys handoff__sys--l">LuminAI</p>
+            <p class="handoff__label handoff__readout handoff__readout--count">Photons counted <b data-count>48,200</b></p>
+            <p class="handoff__label handoff__readout handoff__readout--pattern">Pattern <b data-pattern>steady</b></p>
+          </div>
+          <figcaption>One recording: counted as each photon arrives, read as a pattern a moment later.</figcaption>
+        </figure>
+      </div>
+      <div class="home-systems">
+        <div class="signal-path reveal">
+          <div class="signal-path__systems">
+            <article class="signal-path__system">
+              <p class="system-kind">Hardware</p>
+              <h4>QSense&#8482;</h4>
+              <p class="signal-path__role">Counts the light.</p>
+              <p>A photon-counting sensor designed to record the faint light living tissue gives off on its own, in darkness, with no dye and no added radiation.</p>
+              <p class="system-status">Research prototype</p>
+            </article>
+            <article class="signal-path__system">
+              <p class="system-kind">Software</p>
+              <h4>LuminAI&#8482;</h4>
+              <p class="signal-path__role">Reads the pattern.</p>
+              <p>Software built on a decade of cell and animal data. It reads the color and timing of the signal, not only its brightness, distinguishing healthy tissue from cancer in real time.</p>
+              <p class="system-status">In development</p>
+            </article>
+          </div>
+        </div>
+        <p class="home-research-link"><a class="button button-quiet" href="https://helioflux.co/science.html#our-approach" target="_blank" rel="noopener">How QSense and LuminAI work <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Reveal: the figure comes in with the page at once (never waits for a scroll); the columns come in
+     when they scroll into view, with a fallback so nothing stays hidden. */
+  var fig = document.querySelector('.handoff');
+  var reveals = document.querySelectorAll('.reveal');
+  requestAnimationFrame(function () { fig.classList.add('is-in'); });
+  if ('IntersectionObserver' in window) {
+    var rio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); rio.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    reveals.forEach(function (el) { rio.observe(el); });
+  }
+  setTimeout(function () { reveals.forEach(function (el) { el.classList.add('is-in'); }); }, 1400);
+
+  /* ---------- The handoff ---------- */
+  var stage = fig.querySelector('.handoff__stage');
+  var canvas = fig.querySelector('canvas');
+  var ctx = canvas.getContext('2d');
+  var countEl = fig.querySelector('[data-count]');
+  var patternEl = fig.querySelector('[data-pattern]');
+  var pauseBtn = fig.querySelector('.pause');
+  var reduceQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  var COLORS = ['#8DB4DE', '#2FA6CC', '#58B5B4'];            // pale blue, cyan, teal
+  var RGB = [[141, 180, 222], [47, 166, 204], [88, 181, 180]];
+  var STEMS = ['rgba(141,180,222,.82)', 'rgba(47,166,204,.82)', 'rgba(88,181,180,.82)'];
+  var RATE0 = [3.4, 3.2, 2.8];       // steady arrivals per second, per class
+  var RATE_DIS = [1.1, 1.6, 2.1];    // disrupted base rate: the mix shifts toward teal
+  var MIX_DIS = [0.15, 0.45];        // cumulative class odds inside a disrupted cluster
+  var H_RANGE = [[24, 36], [16, 30], [10, 22]];   // tick height by energy: bluer photons carry more
+  var SPEED = 90;                    // px per second along the line
+  var CYCLE = 30, DIS_FROM = 10, DIS_TO = 20;    // seconds: disrupted births in [10, 20) of each cycle
+  var TAU1 = 0.75, TAU2 = 0.3;       // running average of counts crossing the seam, two stages
+  var READ_LAG = 1.0;                // the reading settles a moment after the counts cross
+  var SEED = 48200;
+  var FADE_IN = 20, FADE_OUT = 72, FAN = 40, COLLAPSE = 28;
+  var DU = 2;                        // one curve sample every 2px of travel
+  var TWO_PI = Math.PI * 2;
+  var DASH = [2, 4], NODASH = [];
+
+  // geometry
+  var W = 0, H = 0, dpr = 1, vertical = false, L = 0, seam = 0, ts = 1, amp = 40, baseline = 0, cx = 0;
+  var nSamp = 0, samples = null, head = 0, scroll = 0;
+  var fadeIn = null, fadeOut = null, glows = [null, null, null], glowR = 0;
+
+  // simulation
+  var t = 0, ticks = [], pending = [], nextBase = [0, 0, 0], nextCluster = 0;
+  var r1 = [0, 0, 0], r2 = [0, 0, 0], cur = [0, 0, 0, 0];
+  var count = SEED, countDirty = true, pulse = 0, shown = -1;
+  var still = reduceQ.matches;       // reduced motion: draw one representative frame and stop
+
+  function expRand(rate) { return -Math.log(1 - Math.random()) / rate; }
+  function regimeAt(time) {
+    if (still || time < 0) return 0;
+    var c = time % CYCLE;
+    return (c >= DIS_FROM && c < DIS_TO) ? 1 : 0;
+  }
+  function pickClass(reg) {
+    var x = Math.random();
+    if (!reg) return x < 1 / 3 ? 0 : (x < 2 / 3 ? 1 : 2);
+    return x < MIX_DIS[0] ? 0 : (x < MIX_DIS[1] ? 1 : 2);
+  }
+  function spawn(tb, c) {
+    var hr = H_RANGE[c];
+    ticks.push({ tb: tb, c: c, h: (hr[0] + Math.random() * (hr[1] - hr[0])) * ts, u: 0, hh: 0 });
+    count++; countDirty = true;
+  }
+
+  function step(dt) {
+    t += dt;
+    var reg = regimeAt(t);
+    var rates = reg ? RATE_DIS : RATE0;
+    var c, i;
+    for (c = 0; c < 3; c++) {
+      while (nextBase[c] <= t) { spawn(nextBase[c], c); nextBase[c] += expRand(rates[c]); }
+    }
+    while (nextCluster <= t) {
+      var k = reg ? 4 + Math.floor(Math.random() * 3) : 3 + Math.floor(Math.random() * 2);
+      var spread = reg ? 0.16 : 0.24;
+      for (i = 0; i < k; i++) pending.push({ t: nextCluster + Math.random() * spread, c: pickClass(reg) });
+      nextCluster += expRand(reg ? 1 / 0.85 : 1 / 3.5);
+    }
+    for (i = pending.length - 1; i >= 0; i--) {
+      if (pending[i].t <= t) { spawn(pending[i].t, pending[i].c); pending.splice(i, 1); }
+    }
+    // the seam absorbs what reaches it; each count feeds its class average
+    var d1 = Math.exp(-dt / TAU1), d2 = 1 - Math.exp(-dt / TAU2);
+    for (c = 0; c < 3; c++) r1[c] *= d1;
+    pulse *= Math.exp(-dt / 0.22);
+    for (i = ticks.length - 1; i >= 0; i--) {
+      if ((t - ticks[i].tb) * SPEED >= seam) { r1[ticks[i].c] += 1 / TAU1; pulse = 1; ticks.splice(i, 1); }
+    }
+    var m = 0;
+    for (c = 0; c < 3; c++) {
+      r2[c] += (r1[c] - r2[c]) * d2;
+      cur[c] = Math.tanh((r2[c] - RATE0[c]) / RATE0[c]);
+      m += cur[c];
+    }
+    cur[3] = m / 3;
+    // the curves travel at the same speed as the ticks: one new sample per DU px
+    scroll += SPEED * dt;
+    while (scroll >= DU) {
+      scroll -= DU;
+      head = (head + 1) % nSamp;
+      var o = head * 4;
+      samples[o] = cur[0]; samples[o + 1] = cur[1]; samples[o + 2] = cur[2]; samples[o + 3] = cur[3];
+    }
+  }
+
+  function fan(d) { if (d >= FAN) return 1; var x = d / FAN; return x * x * (3 - 2 * x); }
+
+  function curve(s) {
+    ctx.beginPath();
+    ctx.moveTo(seam, 0);
+    for (var i = 0; i < nSamp; i++) {
+      var u = seam + scroll + i * DU;
+      if (u > L + DU) break;
+      var idx = head - i; if (idx < 0) idx += nSamp;
+      ctx.lineTo(u, -amp * fan(u - seam) * samples[idx * 4 + s]);
+    }
+    ctx.stroke();
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    // local frame: u along the line from its start, w perpendicular (positive is the tick side)
+    if (vertical) ctx.setTransform(0, dpr, dpr, 0, cx * dpr, 0);   // u runs down, ticks point left
+    else ctx.setTransform(dpr, 0, 0, dpr, 0, baseline * dpr);      // u runs right, ticks rise
+
+    var i, c, tk, u, k, age, r = 1.5 * ts;
+    // the recording line, up to the seam
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,.38)';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(seam, 0); ctx.stroke();
+
+    // ticks: position and collapse into the line over the last px before the seam
+    for (i = 0; i < ticks.length; i++) {
+      tk = ticks[i];
+      u = (t - tk.tb) * SPEED;
+      k = seam - u;
+      if (k < COLLAPSE) { k = k / COLLAPSE; k = k * k * (3 - 2 * k); } else k = 1;
+      tk.u = u; tk.hh = tk.h * k;
+    }
+    // glows first, so the stems sit over them (the reduced-motion still skips the arrival flashes)
+    for (i = 0; i < ticks.length; i++) {
+      tk = ticks[i]; age = still ? 9 : t - tk.tb;
+      if (age < 1.1) {
+        ctx.globalAlpha = 1 - age / 1.1;
+        ctx.drawImage(glows[tk.c], tk.u - glowR, -tk.hh - glowR, glowR * 2, glowR * 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (c = 0; c < 3; c++) {
+      ctx.strokeStyle = STEMS[c];
+      ctx.beginPath();
+      for (i = 0; i < ticks.length; i++) { tk = ticks[i]; if (tk.c !== c) continue; ctx.moveTo(tk.u, 0); ctx.lineTo(tk.u, -tk.hh); }
+      ctx.stroke();
+      ctx.fillStyle = COLORS[c];
+      ctx.beginPath();
+      for (i = 0; i < ticks.length; i++) { tk = ticks[i]; if (tk.c !== c) continue; ctx.moveTo(tk.u + r, -tk.hh); ctx.arc(tk.u, -tk.hh, r, 0, TWO_PI); }
+      ctx.fill();
+    }
+    // the white core of a fresh count
+    ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff';
+    for (i = 0; i < ticks.length; i++) {
+      tk = ticks[i]; age = still ? 9 : t - tk.tb;
+      if (age < 0.3) {
+        ctx.globalAlpha = 1 - age / 0.3;
+        ctx.beginPath(); ctx.moveTo(tk.u, 0); ctx.lineTo(tk.u, -tk.hh); ctx.stroke();
+        ctx.beginPath(); ctx.arc(tk.u, -tk.hh, r, 0, TWO_PI); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // past the seam: the dotted mean behind, then the three classes
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,.42)';
+    ctx.setLineDash(DASH);
+    curve(3);
+    ctx.setLineDash(NODASH);
+    ctx.lineWidth = 1.25;
+    ctx.lineJoin = 'round';
+    for (c = 0; c < 3; c++) { ctx.strokeStyle = COLORS[c]; curve(c); }
+
+    // the handoff point brightens with each count it takes in
+    ctx.fillStyle = '#fff';
+    ctx.globalAlpha = 0.55 + 0.45 * pulse;
+    ctx.beginPath(); ctx.arc(seam, 0, (1.6 + 2.2 * pulse) * ts, 0, TWO_PI); ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // nothing pops at either cut
+    ctx.fillStyle = fadeIn; ctx.fillRect(0, -600, FADE_IN, 1200);
+    ctx.fillStyle = fadeOut; ctx.fillRect(L - FADE_OUT, -600, FADE_OUT, 1200);
+  }
+
+  function readouts() {
+    if (countDirty) { countEl.textContent = count.toLocaleString('en-US'); countDirty = false; }
+    var reg = regimeAt(t - seam / SPEED - READ_LAG);
+    if (reg !== shown) { shown = reg; patternEl.textContent = reg ? 'disrupted' : 'steady'; }
+  }
+
+  function buildGlows() {
+    glowR = 9 * ts;
+    var size = Math.ceil(glowR * 2 * dpr);
+    for (var c = 0; c < 3; c++) {
+      var g = glows[c] || document.createElement('canvas');
+      g.width = size; g.height = size;
+      var gc = g.getContext('2d');
+      var rgb = RGB[c].join(',');
+      var grad = gc.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      grad.addColorStop(0, 'rgba(' + rgb + ',.55)');
+      grad.addColorStop(0.45, 'rgba(' + rgb + ',.16)');
+      grad.addColorStop(1, 'rgba(' + rgb + ',0)');
+      gc.fillStyle = grad; gc.fillRect(0, 0, size, size);
+      glows[c] = g;
+    }
+  }
+
+  function layout() {
+    vertical = getComputedStyle(stage).getPropertyValue('--vertical').trim() === '1';
+    W = stage.clientWidth; H = stage.clientHeight;
+    if (!W || !H) return false;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    if (vertical) { L = H; seam = L * 0.5; ts = 1.2; amp = 52; cx = W / 2; }
+    else { L = W; seam = L * 0.55; ts = 1; amp = 44; baseline = Math.round(H * 0.508); }
+    nSamp = Math.ceil((L - seam) / DU) + 3;
+    samples = new Float32Array(nSamp * 4); head = 0; scroll = 0;
+    fadeIn = ctx.createLinearGradient(0, 0, FADE_IN, 0);
+    fadeIn.addColorStop(0, 'rgba(8,36,50,1)'); fadeIn.addColorStop(1, 'rgba(8,36,50,0)');
+    fadeOut = ctx.createLinearGradient(L - FADE_OUT, 0, L, 0);
+    fadeOut.addColorStop(0, 'rgba(8,36,50,0)'); fadeOut.addColorStop(1, 'rgba(8,36,50,1)');
+    buildGlows();
+    return true;
+  }
+
+  // Fill the line before anyone sees it: run the recording for as long as a photon takes to cross,
+  // plus a few seconds, so the figure is complete on the first frame. The counter keeps its value.
+  function reset() {
+    ticks.length = 0; pending.length = 0; pulse = 0;
+    var warm = L / SPEED + 4;
+    t = -warm;
+    for (var c = 0; c < 3; c++) { r1[c] = RATE0[c]; r2[c] = RATE0[c]; nextBase[c] = t + expRand(RATE0[c]); }
+    nextCluster = t + expRand(1 / 3.5);
+    var saved = count;
+    var steps = Math.ceil(warm * 60);
+    for (var i = 0; i < steps; i++) step(1 / 60);
+    t = Math.max(t, 0);
+    count = saved; countDirty = true; shown = -1;
+  }
+
+  // loop control: runs only while visible, on screen and not paused
+  var raf = 0, running = false, visible = !document.hidden, inView = true, paused = false, last = 0;
+  function frame(now) {
+    raf = 0;
+    if (!running) return;
+    var dt = last ? (now - last) / 1000 : 1 / 60;
+    last = now;
+    if (dt > 0.05) dt = 0.05;
+    step(dt); draw(); readouts();
+    raf = requestAnimationFrame(frame);
+  }
+  function update() {
+    var should = !paused && visible && inView && !still && W > 0;
+    if (should && !running) { running = true; last = 0; raf = requestAnimationFrame(frame); }
+    else if (!should && running) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  }
+  function present() {
+    if (!layout()) return;
+    reset(); draw(); readouts(); update();
+  }
+
+  pauseBtn.addEventListener('click', function () {
+    if (still) { still = false; paused = false; reset(); }
+    else paused = !paused;
+    pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    pauseBtn.textContent = paused ? 'Play animation' : 'Pause animation';
+    update();
+  });
+  if (still) { pauseBtn.setAttribute('aria-pressed', 'true'); pauseBtn.textContent = 'Play animation'; }
+  var onReduce = function (e) {
+    still = e.matches; paused = false;
+    pauseBtn.setAttribute('aria-pressed', still ? 'true' : 'false');
+    pauseBtn.textContent = still ? 'Play animation' : 'Pause animation';
+    present();
+  };
+  if (reduceQ.addEventListener) reduceQ.addEventListener('change', onReduce);
+  else if (reduceQ.addListener) reduceQ.addListener(onReduce);
+
+  document.addEventListener('visibilitychange', function () { visible = !document.hidden; update(); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      inView = entries[entries.length - 1].isIntersecting; update();
+    }, { rootMargin: '80px 0px' }).observe(stage);
+  }
+  if ('ResizeObserver' in window) {
+    var first = true;
+    new ResizeObserver(function () {
+      if (first) { first = false; return; }   // the initial call follows the explicit present() below
+      present();
+    }).observe(stage);
+  } else {
+    window.addEventListener('resize', present);
+  }
+  present();
+})();
+</script>
+</body>
+</html>
