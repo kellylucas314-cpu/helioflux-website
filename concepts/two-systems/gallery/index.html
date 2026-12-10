@@ -1,0 +1,189 @@
+<title>Two Systems Concepts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one narrow night column, the same ground as the prototypes, so each card's still reads as a window into its page. */
+@font-face { font-family: "Plus Jakarta Sans"; src: url("./fonts/PlusJakartaSans-Variable.ttf") format("truetype"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("./fonts/DMSans-Variable.ttf") format("truetype"); font-weight: 100 1000; font-display: swap; }
+:root {
+  --night: #082432;
+  --panel: rgba(255,255,255,.035);
+  --fg: rgba(255,255,255,.88);
+  --muted: rgba(255,255,255,.6);
+  --faint: rgba(255,255,255,.42);
+  --cyan: #489EBE;
+  --cyan-soft: #8fd0e6;
+  --rule: rgba(255,255,255,.14);
+  --display: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--fg);
+  font: 400 17px/1.65 var(--body);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  padding-block: clamp(40px, 7vw, 88px) clamp(56px, 8vw, 96px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 720px; margin-inline: auto; display: grid; gap: clamp(40px, 6vw, 64px); }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -.02em; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: var(--cyan-soft); }
+a:focus-visible, .button:focus-visible { outline: 2px solid var(--cyan-soft); outline-offset: 3px; }
+
+.eyebrow { font: 500 11px/1.4 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+header { display: grid; gap: 14px; }
+header h1 { font-size: clamp(34px, 6vw, 48px); line-height: 1.08; }
+header h1 .soft { color: var(--cyan); }
+header .lead { font-size: clamp(17px, 2.2vw, 19px); color: var(--muted); max-width: 56ch; }
+
+.pick { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding-block: 28px; display: grid; gap: 12px; }
+.pick h2 { font-size: 20px; }
+.pick p { color: var(--muted); max-width: 60ch; }
+.pick strong { color: var(--fg); font-weight: 500; }
+
+.how { color: var(--faint); font-size: 15px; max-width: 60ch; }
+
+ol.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(36px, 5vw, 52px); }
+.card { display: grid; gap: 14px; min-width: 0; }
+.card figure { margin: 0; border-radius: 10px; overflow: hidden; background: var(--panel); border: 1px solid var(--rule); }
+.card img { display: block; width: 100%; height: auto; max-width: 100%; }
+.card .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.card .rank { font: 500 13px/1 var(--body); color: var(--faint); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+.card h2 { font-size: clamp(24px, 3.4vw, 28px); }
+.chip { font: 500 11px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; padding: 6px 10px; border-radius: 50px; border: 1px solid var(--rule); color: var(--muted); margin-left: auto; }
+.chip.strong { color: var(--cyan-soft); border-color: rgba(143,208,230,.45); }
+.chip.cut { color: var(--faint); }
+.card dl { display: grid; gap: 10px; margin: 0; }
+.card dt { font: 500 11px/1.4 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.card dd { margin: 2px 0 0; color: var(--muted); font-size: 16px; max-width: 62ch; }
+.card .actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding-top: 4px; }
+.button { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 22px; border-radius: 50px; border: 1px solid rgba(143,208,230,.55); color: var(--fg); text-decoration: none; font: 500 15px/1 var(--body); transition: background .2s ease, border-color .2s ease; }
+.button:hover { background: rgba(72,158,190,.16); border-color: var(--cyan-soft); }
+.button .arrow { color: var(--cyan-soft); }
+.actions .time { color: var(--faint); font-size: 14px; }
+
+.notes { border-top: 1px solid var(--rule); padding-top: 28px; display: grid; gap: 22px; }
+.notes h2 { font-size: 20px; }
+.notes p { color: var(--muted); max-width: 62ch; }
+.notes .block { display: grid; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">HelioFlux homepage</p>
+    <h1>Two systems. <span class="soft">One signal.</span></h1>
+    <p class="lead">Six ways to show QSense counting the light and LuminAI reading it, built as rough code prototypes. Tap any one to watch it run with the real section copy around it.</p>
+  </header>
+
+  <section class="pick" aria-labelledby="pick-title">
+    <h2 id="pick-title">My pick</h2>
+    <p><strong>Build The handoff.</strong> It is the only option where "one signal" is literally one object with two halves, and it already carries the two details worth borrowing from the others: a running photon count under the QSense half and a small "pattern: steady" readout at the end of the curves.</p>
+    <p>If you want a stronger hook, <strong>Fifteen minutes</strong> is the alternative. The clock ties the picture to a real claim. If the figure has to carry the whole section on a phone, <strong>The pattern emerges</strong> is the most beautiful of the six.</p>
+  </section>
+
+  <p class="how">Give each one a good ten seconds. Several have a payoff that arrives late, and the loop restarts on its own. Prev and Next at the bottom of each page move through the set.</p>
+
+  <ol class="cards">
+    <li class="card" id="the-handoff">
+      <figure><img src="thumbs/the-handoff.webp" alt="A thin recording line. Sparse photon ticks on the left cross a seam labelled QSense and LuminAI and continue as three smooth braided curves."></figure>
+      <div class="head"><span class="rank">01</span><h2>The handoff</h2><span class="chip strong">Strong</span></div>
+      <dl>
+        <dt>What you see</dt>
+        <dd>One recording line. Photons arrive as ticks on the left, cross the seam, and come out as a smooth reading on the right. A photon count under one half, a pattern readout under the other.</dd>
+        <dt>Why it works</dt>
+        <dd>The only option where "one signal" is literally one object with two halves. Calm, light to run, and nothing in it can be misread.</dd>
+        <dt>Watch for</dt>
+        <dd>On a phone it stands on end. Check that the spine sits in the middle and the ticks are big enough to read.</dd>
+      </dl>
+      <div class="actions"><a class="button" href="the-handoff.html">Watch it run <span class="arrow" aria-hidden="true">&rarr;</span></a><span class="time">Loops continuously</span></div>
+    </li>
+
+    <li class="card" id="fifteen-minutes">
+      <figure><img src="thumbs/fifteen-minutes.webp" alt="An instrument panel. A large clock beside a photon tally; on the right a cloud of dots has resolved into a curve."></figure>
+      <div class="head"><span class="rank">02</span><h2>Fifteen minutes</h2><span class="chip strong">Strong</span></div>
+      <dl>
+        <dt>What you see</dt>
+        <dd>A clinician's screen. A clock runs from 00:00 to 15:00 in about fourteen seconds while the photon tally climbs. On the right, a cloud of dots settles into a curve by the end.</dd>
+        <dt>Why it works</dt>
+        <dd>It ties the picture to a real claim, about fifteen minutes in the dark, and the final frame is the clearest "hardware counts, software reads" of the six.</dd>
+        <dt>Watch for</dt>
+        <dd>LuminAI stays quiet for the first seven minutes of the clock, so someone landing mid-loop sees counting only. It is also the tallest option on a phone.</dd>
+      </dl>
+      <div class="actions"><a class="button" href="fifteen-minutes.html">Watch it run <span class="arrow" aria-hidden="true">&rarr;</span></a><span class="time">Payoff at 15:00, about 14 s in</span></div>
+    </li>
+
+    <li class="card" id="pattern-emerges">
+      <figure><img src="thumbs/pattern-emerges.webp" alt="A dark chart filled with hundreds of tiny photon dots forming a wavy band, with faint cyan contour lines and a ridge drawn through the crest."></figure>
+      <div class="head"><span class="rank">03</span><h2>The pattern emerges</h2><span class="chip strong">Strong</span></div>
+      <dl>
+        <dt>What you see</dt>
+        <dd>A rain of single photons on a night chart. After a few seconds LuminAI draws faint contours and a ridge line through where they pile up.</dd>
+        <dt>Why it works</dt>
+        <dd>The most beautiful of the six and the best on a phone. It carries the "thousands of photons, one pattern" idea without a word.</dd>
+        <dt>Watch for</dt>
+        <dd>A first glance reads "scatter plot". LuminAI only shows up after about six seconds, so the two systems idea leans on the columns below it.</dd>
+      </dl>
+      <div class="actions"><a class="button" href="pattern-emerges.html">Watch it run <span class="arrow" aria-hidden="true">&rarr;</span></a><span class="time">Contours from about 6 s</span></div>
+    </li>
+
+    <li class="card" id="the-count">
+      <figure><img src="thumbs/the-count.webp" alt="Two panels. Left, a sensor grid with a few lit pixels and a photon counter. Right, a monitor plotting a line with the word steady beneath it."></figure>
+      <div class="head"><span class="rank">04</span><h2>The count</h2><span class="chip">Good</span></div>
+      <dl>
+        <dt>What you see</dt>
+        <dd>Two instrument panels. Left, a sensor grid flashes as photons land and a tally climbs. Right, a monitor plots the counts and calls them steady, then disrupted, then steady again.</dd>
+        <dt>Why it works</dt>
+        <dd>Legible in two seconds. Nobody will wonder what each system does.</dd>
+        <dt>Watch for</dt>
+        <dd>The most dashboard-like of the set. It needs to stay on hairlines, with no boxes, to feel like the rest of the site.</dd>
+      </dl>
+      <div class="actions"><a class="button" href="the-count.html">Watch it run <span class="arrow" aria-hidden="true">&rarr;</span></a><span class="time">Steady and disrupted alternate</span></div>
+    </li>
+
+    <li class="card" id="two-lenses">
+      <figure><img src="thumbs/two-lenses.webp" alt="A round microscope view split by a vertical line. Left of it, glowing photon hits on tissue. Right of it, the tissue is outlined cell by cell with a small trace in each and one tagged irregular timing."></figure>
+      <div class="head"><span class="rank">05</span><h2>Two lenses</h2><span class="chip">Good</span></div>
+      <dl>
+        <dt>What you see</dt>
+        <dd>A round microscope view split by a sliding line. Left of it, raw photon hits. Right of it, the same tissue read cell by cell, with one flagged "irregular timing".</dd>
+        <dt>Why it works</dt>
+        <dd>The only option that shows LuminAI finding something. The flag is a strong moment. You can also drag the line.</dd>
+        <dt>Watch for</dt>
+        <dd>Closest to the Science page hero, cells plus detector, which is the look we are moving away from.</dd>
+      </dl>
+      <div class="actions"><a class="button" href="two-lenses.html">Watch it run <span class="arrow" aria-hidden="true">&rarr;</span></a><span class="time">Divider sweeps, drag to compare</span></div>
+    </li>
+
+    <li class="card" id="not-brightness">
+      <figure><img src="thumbs/not-brightness.webp" alt="Two soft glowing light sources above a shared brightness gauge reading the same for both. Beneath, one gives an even wave labelled steady and the other irregular bursts labelled disrupted."></figure>
+      <div class="head"><span class="rank">06</span><h2>Not brightness</h2><span class="chip cut">Cut</span></div>
+      <dl>
+        <dt>What you see</dt>
+        <dd>Two glowing sources with the same brightness gauge. Underneath, a QSense row of counts and a LuminAI row of readings: one even, one disrupted.</dd>
+        <dt>Why it works</dt>
+        <dd>It explains LuminAI's claim well: same amount of light, different pattern.</dd>
+        <dt>Watch for</dt>
+        <dd>Its columns are two samples, not two systems, so the structure has to be read from the row labels. The idea belongs on the Science page, not here.</dd>
+      </dl>
+      <div class="actions"><a class="button" href="not-brightness.html">Watch it run <span class="arrow" aria-hidden="true">&rarr;</span></a><span class="time">Included for completeness</span></div>
+    </li>
+  </ol>
+
+  <section class="notes" aria-labelledby="notes-title">
+    <h2 id="notes-title">What these are</h2>
+    <div class="block">
+      <p>Rough code prototypes, not finished design. Every line is drawn live in the browser, so any of them can be polished, recolored, slowed down, or have illustration layered on top. The copy around each figure is the live homepage copy, untouched.</p>
+      <p>Each one was checked at desktop and at 390px: no errors, no sideways scroll, and a still version for anyone who has motion turned off. Nothing here is on the live site.</p>
+    </div>
+    <div class="block">
+      <h2>Next step</h2>
+      <p>Pick one, or a mix. I build it into the homepage in place of the current animation, then show you. It goes live only when you say push.</p>
+    </div>
+  </section>
+</div>
