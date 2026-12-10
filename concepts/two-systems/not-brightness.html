@@ -189,7 +189,9 @@ p { margin: 0; text-wrap: pretty; }
   color: var(--teal-night); white-space: nowrap;
 }
 .nb__cell { min-width: 0; }
-.nb__row--discs .nb__cell { height: 220px; }
+.nb__row--discs .nb__cell { height: 240px; }
+.nb__row--discs .nb__cell:nth-child(1) { grid-column: 2; }
+.nb__row--discs .nb__cell:nth-child(2) { grid-column: 3; }
 .nb__cell--gauge { grid-column: 2 / 4; height: 44px; }
 .nb__row--q .nb__cell { height: 92px; }
 .nb__zone { height: 78px; }
@@ -199,7 +201,7 @@ p { margin: 0; text-wrap: pretty; }
   color: var(--teal-night);
 }
 .nb figcaption {
-  margin: 26px auto 0; max-width: 62ch; text-align: center;
+  margin: 26px auto 0; max-width: 62ch; text-align: center; text-wrap: balance;
   font-size: 14px; line-height: 1.5; color: var(--on-night-muted);
 }
 /* The pause control: present for keyboard users only, as on the live page */
@@ -220,6 +222,8 @@ p { margin: 0; text-wrap: pretty; }
   .nb__label { grid-column: 1 / -1; margin-bottom: 10px; }
   .nb__cell--gauge { grid-column: 1 / -1; height: 40px; }
   .nb__row--discs .nb__cell { height: 176px; }
+  .nb__row--discs .nb__cell:nth-child(1) { grid-column: 1; }
+  .nb__row--discs .nb__cell:nth-child(2) { grid-column: 2; }
   .nb__row--gauge { padding-bottom: 16px; }
   .nb__row--sys { padding: 16px 0; }
 }
