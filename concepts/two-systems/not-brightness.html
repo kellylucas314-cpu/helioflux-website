@@ -188,6 +188,10 @@ p { margin: 0; text-wrap: pretty; }
   font: 600 11px/1.4 var(--display); letter-spacing: .14em; text-transform: uppercase;
   color: var(--teal-night); white-space: nowrap;
 }
+/* Each system's name sits on its row's own line, so the row reads as one line of that system:
+   QSense on the baseline of its counts, LuminAI on the line of its two readings. */
+.nb__row--q .nb__label { align-self: start; padding-top: 23px; }
+.nb__row--l .nb__label { align-self: end; }
 .nb__cell { min-width: 0; }
 .nb__row--discs .nb__cell { height: 240px; }
 .nb__row--discs .nb__cell:nth-child(1) { grid-column: 2; }
@@ -206,7 +210,7 @@ p { margin: 0; text-wrap: pretty; }
 }
 /* The pause control: present for keyboard users only, as on the live page */
 .nb .pause {
-  position: absolute; top: 0; right: 0; z-index: 3;
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 3;
   min-height: 36px; padding: 0 14px;
   border: 1px solid var(--line-night); border-radius: var(--r-control);
   background: var(--night); color: var(--on-night);
@@ -219,7 +223,7 @@ p { margin: 0; text-wrap: pretty; }
 @media (max-width: 760px) {
   .nb__stage { --gap: 24px; }
   .nb__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .nb__label { grid-column: 1 / -1; margin-bottom: 10px; }
+  .nb__label { grid-column: 1 / -1; margin-bottom: 10px; align-self: auto; padding-top: 0; }
   .nb__cell--gauge { grid-column: 1 / -1; height: 40px; }
   .nb__row--discs .nb__cell { height: 176px; }
   .nb__row--discs .nb__cell:nth-child(1) { grid-column: 1; }
@@ -529,7 +533,7 @@ p { margin: 0; text-wrap: pretty; }
       var dz = Z[i ? 'disc-b' : 'disc-a'];
       px = z.x + z.w * (0.5 + (src[i].ema - 1) * 0.3);
       ctx.beginPath();
-      ctx.moveTo(dz.x + dz.w / 2, dz.y + dz.h / 2 + coreR * 2.2);
+      ctx.moveTo(dz.x + dz.w / 2, dz.y + dz.h / 2 + coreR * 2.6);
       ctx.lineTo(px, gy - 12);
       ctx.stroke();
     }

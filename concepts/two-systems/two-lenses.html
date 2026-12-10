@@ -730,7 +730,7 @@ p { margin: 0; text-wrap: pretty; }
   }
 
   // loop control: runs only while visible, on screen and not paused
-  var raf = 0, running = false, visible = !document.hidden, inView = true, paused = false, last = 0;
+  var raf = 0, running = false, visible = !document.hidden, inView = true, paused = false, last = 0, ariaSec = -1;
   function frame(now) {
     raf = 0;
     if (!running) return;
@@ -738,6 +738,8 @@ p { margin: 0; text-wrap: pretty; }
     last = now;
     if (dt > 0.05) dt = 0.05;
     step(dt); draw();
+    var sec = Math.floor(t);
+    if (sec !== ariaSec) { ariaSec = sec; syncAria(); }   // the slider value follows the sweep, once a second
     raf = requestAnimationFrame(frame);
   }
   function update() {
