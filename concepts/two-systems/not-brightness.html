@@ -223,7 +223,7 @@ p { margin: 0; text-wrap: pretty; }
 @media (max-width: 760px) {
   .nb__stage { --gap: 24px; }
   .nb__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .nb__label { grid-column: 1 / -1; margin-bottom: 10px; align-self: auto; padding-top: 0; }
+  .nb__label, .nb__row--sys .nb__label { grid-column: 1 / -1; margin-bottom: 10px; align-self: auto; padding-top: 0; }
   .nb__cell--gauge { grid-column: 1 / -1; height: 40px; }
   .nb__row--discs .nb__cell { height: 176px; }
   .nb__row--discs .nb__cell:nth-child(1) { grid-column: 1; }
