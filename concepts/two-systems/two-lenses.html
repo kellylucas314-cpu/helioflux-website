@@ -288,7 +288,7 @@ p { margin: 0; text-wrap: pretty; }
 
   var RGB = [[141, 180, 222], [47, 166, 204], [88, 181, 180]];   // pale blue, cyan, teal glows
   var OUTLINE = 'rgba(255,255,255,.14)';     // --rule-night
-  var TINT = 'rgba(255,255,255,.035)';       // the read side: one flat tint under 4% white
+  var TINT = 'rgba(255,255,255,.03)';        // the read side: one flat tint under 4% white
   var TRACE = 'rgba(255,255,255,.62)';
   var CYAN = '#489EBE', CYAN_LINE = 'rgba(72,158,190,.8)';
   var DIVIDER = 'rgba(255,255,255,.88)';     // --on-night
@@ -474,7 +474,7 @@ p { margin: 0; text-wrap: pretty; }
         pts: pts, mids: mids, n: n, cx: cx, cy: cy, rIn: rIn, minY: minY, minX: minX, maxX: maxX,
         tx0: chord[0] + 0.2 * w, tx1: chord[1] - 0.2 * w,
         lam: 8 + rnd() * 3, ph: rnd() * TWO_PI,
-        rate: bright ? 2.4 : 0.85, b0: b0, b1: b1, next: 0, quiet: false,
+        rate: bright ? 3.0 : 1.15, b0: b0, b1: b1, next: 0, quiet: false,
         dist: Math.sqrt(c[0] * c[0] + c[1] * c[1])
       });
     }
@@ -492,14 +492,14 @@ p { margin: 0; text-wrap: pretty; }
     for (i = 0; i < 256; i++) jag[i] = (rnd() - 0.5) * 0.7;
     var p = 3;
     while (p < 252) {
-      var h = (3.5 + rnd() * 3) * (rnd() < 0.65 ? -1 : 1);
+      var h = (4 + rnd() * 3.5) * (rnd() < 0.65 ? -1 : 1);
       jag[p - 1] += h * 0.4; jag[p] += h; jag[p + 1] += h * 0.4;
       p += 4 + Math.floor(rnd() * 11);
     }
   }
 
   function buildSprites() {
-    gR = 7 * ts;
+    gR = 8 * ts;
     var size = Math.ceil(gR * 2 * dpr);
     for (var c = 0; c < 3; c++) {
       var g = sprites[c] || document.createElement('canvas');
@@ -507,9 +507,9 @@ p { margin: 0; text-wrap: pretty; }
       var gc = g.getContext('2d');
       var rgb = RGB[c].join(',');
       var grad = gc.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      grad.addColorStop(0, 'rgba(255,255,255,.95)');
-      grad.addColorStop(0.18, 'rgba(' + rgb + ',.62)');
-      grad.addColorStop(0.46, 'rgba(' + rgb + ',.16)');
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.2, 'rgba(' + rgb + ',.72)');
+      grad.addColorStop(0.48, 'rgba(' + rgb + ',.2)');
       grad.addColorStop(1, 'rgba(' + rgb + ',0)');
       gc.fillStyle = grad; gc.fillRect(0, 0, size, size);
       sprites[c] = g;
@@ -554,7 +554,7 @@ p { margin: 0; text-wrap: pretty; }
     var i = freeStack[--freeTop];
     var a = Math.random() * TWO_PI, rr = cell.rIn * 0.92 * Math.sqrt(Math.random());
     sx[i] = cell.cx + Math.cos(a) * rr; sy[i] = cell.cy + Math.sin(a) * rr;
-    st[i] = time; sl[i] = 0.5 + Math.random() * 0.6; ss[i] = 0.75 + Math.random() * 0.5;
+    st[i] = time; sl[i] = 0.6 + Math.random() * 0.7; ss[i] = 0.75 + Math.random() * 0.5;
     var u = Math.random();
     sc[i] = u < cell.b0 ? 0 : (u < cell.b1 ? 1 : 2);
     alive[i] = 1;
@@ -672,8 +672,11 @@ p { margin: 0; text-wrap: pretty; }
     ctx.moveTo(xr - 4, y1); ctx.lineTo(xr + 4, y1);
     ctx.stroke();
 
-    // the tag and its leader fade as the divider crosses the irregular cell
+    // the tag and its leader fade before the divider reaches the shelf, so the line never crosses
+    // the words, and in any case as the divider crosses the irregular cell
     a = (irr.cx - dx) / (0.8 * irr.rIn) + 0.5;
+    var b = (shelf[0] - 8 - dx) / 14 + 1;
+    if (b < a) a = b;
     if (a > 1) a = 1; else if (a < 0) a = 0;
     if (a > 0) {
       ctx.globalAlpha = a;
@@ -716,8 +719,8 @@ p { margin: 0; text-wrap: pretty; }
       for (i = 0; i < cells.length; i++) {
         var c = cells[i];
         if (c === irr || c.cx > dx + 8) continue;
-        var k = c.rate > 2 ? 3 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 2.6);
-        for (var q = 0; q < k; q++) spawnAt(c, -Math.random() * 0.6);
+        var k = c.rate > 2 ? 4 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 2.4);
+        for (var q = 0; q < k; q++) spawnAt(c, -Math.random() * 0.7);
       }
     } else {
       for (i = 0; i < 60; i++) { step(1 / 30); theta = Math.PI; }
