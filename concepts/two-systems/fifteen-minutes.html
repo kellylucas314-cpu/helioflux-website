@@ -586,9 +586,16 @@ p { margin: 0; text-wrap: pretty; }
     var ro = (loopT - SCAN) / .6; if (ro <= 0) return; if (ro > 1) ro = 1;
     var a = ctx.globalAlpha, g = L.readout;
     ctx.globalAlpha = a * ro;
-    label('PATTERN', g.x, g.labelY, false);
-    ctx.font = wordFont; ctx.fillStyle = ON; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText('steady', g.x, g.y);
+    if (g.inline) {
+      /* Phone: on the LuminAI label row, right aligned, the word after its label */
+      ctx.font = wordFont; ctx.fillStyle = ON; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('steady', g.x, g.y);
+      label('PATTERN', g.x - wordW - 14, g.labelY, true);
+    } else {
+      label('PATTERN', g.x, g.labelY, false);
+      ctx.font = wordFont; ctx.fillStyle = ON; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('steady', g.x, g.y);
+    }
     ctx.globalAlpha = a;
   }
 
