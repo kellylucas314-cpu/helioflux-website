@@ -341,7 +341,7 @@ p { margin: 0; text-wrap: pretty; }
 
   /* Layout: desktop scales from a 1040 by 440 panel; phones stack the two halves */
   var L = null, dpr = 1;
-  function layout(W) {
+  function layout(W, bleed) {
     var phone = W < 760, o = { W: W, phone: phone };
     if (!phone) {
       var s = W / 1040; o.s = s; o.H = Math.round(440 * s);
@@ -360,7 +360,8 @@ p { margin: 0; text-wrap: pretty; }
       o.readout = { x: rx0, labelY: 362 * s, y: 400 * s, size: 28 * s };
       o.dotR = 1.2 * Math.max(.85, s);
     } else {
-      var pad = 20, right = W - pad;
+      /* Stacked. The rules run the full width; the content keeps to the page's gutter when the figure bleeds past it */
+      var pad = bleed, right = W - pad;
       o.s = 1; o.H = 606;
       o.leftX = pad;
       o.labelSize = 11; o.labelY = 30;
