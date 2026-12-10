@@ -534,17 +534,19 @@ p { margin: 0; text-wrap: pretty; }
       ctx.beginPath(); ctx.moveTo(hx, 0); ctx.lineTo(hx, linkY - 16); ctx.moveTo(hx, linkY + 16); ctx.lineTo(hx, fH); ctx.stroke();
       x0 = 6; x1 = fW - 6; y0 = y1 = Math.round(linkY) + 0.5;
     } else {
-      x0 = x1 = Math.round(fW / 2) + 0.5; y0 = 6; y1 = fH - 6;
+      x0 = x1 = Math.round(fW / 2) + 0.5; y0 = 4; y1 = fH - 4;
     }
-    ctx.strokeStyle = 'rgba(255,255,255,.26)'; ctx.lineWidth = 1;
+    var halo = horizontal ? 7 : 5;
+    ctx.strokeStyle = 'rgba(255,255,255,.32)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-    ctx.fillStyle = '#5CB1D1';
+    /* Three dots, one per color class, so the three tallies are what travels across */
     for (var k = 0; k < 3; k++) {
       var u = now / 2.8 + k / 3; u -= Math.floor(u);
       var a = Math.pow(Math.sin(u * Math.PI), 0.6);
       var x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u;
-      ctx.globalAlpha = a * 0.25; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.2832); ctx.fill();
-      ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = CLASS_HEX[k];
+      ctx.globalAlpha = a * 0.28; ctx.beginPath(); ctx.arc(x, y, halo, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, 2.8, 0, 6.2832); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -557,16 +559,22 @@ p { margin: 0; text-wrap: pretty; }
     clearTimeout(wordTimer);
     wordTimer = setTimeout(function () { readWord.textContent = wordShown; readWord.style.opacity = '1'; }, 280);
   }
-  function drawText() {
-    if (total !== lastTotal) { totalEl.textContent = fmt(total); lastTotal = total; }
-    for (var i = 0; i < 3; i++) if (tally[i] !== lastTally[i]) { classEls[i].textContent = fmt(tally[i]); lastTally[i] = tally[i]; }
+  /* The figures in the DOM update about twelve times a second, not every frame: the last digit stays readable and
+     the browser does less text layout. */
+  var textT = -1e9;
+  function drawText(force) {
+    if (force || simT - textT >= 0.08) {
+      textT = simT;
+      if (total !== lastTotal) { totalEl.textContent = fmt(total); lastTotal = total; }
+      for (var i = 0; i < 3; i++) if (tally[i] !== lastTally[i]) { classEls[i].textContent = fmt(tally[i]); lastTally[i] = tally[i]; }
+    }
     var li = (smpHead - 1 + SCAP) % SCAP;
     var d = smpN ? smpD[li] : 0;
     if (wordShown === 'steady' && d > 0.55) setWord('disrupted');
     else if (wordShown === 'disrupted' && d < 0.45) setWord('steady');
   }
-  function draw() {
-    drawGrid(simT); drawTrace(simT); drawFlow(simT); drawText();
+  function draw(force) {
+    drawGrid(simT); drawTrace(simT); drawFlow(simT); drawText(force);
   }
 
   /* Loop: runs only while the tab is visible and the figure is on screen */
@@ -593,7 +601,7 @@ p { margin: 0; text-wrap: pretty; }
     if (running) start(); else stop();
   });
   rm.addEventListener && rm.addEventListener('change', function () { if (rm.matches) { running = false; pauseBtn.setAttribute('aria-pressed', 'true'); stop(); } });
-  var relayout = function () { layout(); draw(); };
+  var relayout = function () { layout(); draw(true); };
   if ('ResizeObserver' in window) {
     var lastW = 0;
     new ResizeObserver(function (e) { var w = e[0].contentRect.width; if (Math.abs(w - lastW) < 0.5) return; lastW = w; relayout(); }).observe(fig);
