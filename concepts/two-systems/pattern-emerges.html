@@ -522,7 +522,14 @@ p { margin: 0; text-wrap: pretty; }
         ctx.font = FONT; ctx.textBaseline = 'alphabetic';
         const w = measure(READS);
         const lx = clamp(penX - w / 2, padX, W - padX - w);
-        const ly = Y(penV - 2.6 * penS) - 12;
+        // Above the upper contour, over the whole width of the label, so it never sits on the band
+        let top = penV - 2.6 * penS;
+        for (let i = 0; i <= 8; i++) {
+          const u = clamp((lx + w * i / 8 - plotX0) / plotW, 0, 1);
+          const v = sample(ridge, u) - 2.6 * sample(sig, u);
+          if (v < top) top = v;
+        }
+        const ly = Math.max(14, Y(top) - 12);
         ctx.globalAlpha = labelA; ctx.fillStyle = 'rgb(' + CYAN + ')';
         tracked(READS, lx, ly);
       }
