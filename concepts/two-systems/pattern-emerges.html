@@ -500,13 +500,16 @@ p { margin: 0; text-wrap: pretty; }
 
     // LuminAI: contours around the band, the ridge through its crest, the reading point and its label
     if (progress > 0) {
-      const front = progress;
+      // The contours trail the pen a little, so the reading starts as one line rather than five stacked stubs
+      const front = progress, cfront = front - .06 * (1 - front);
       ctx.globalAlpha = fade;
       ctx.lineWidth = 1;
-      ctx.strokeStyle = CONTOUR_OUTER;
-      curve(2.6, front); ctx.stroke(); curve(-2.6, front); ctx.stroke();
-      ctx.strokeStyle = CONTOUR_INNER;
-      curve(1.5, front); ctx.stroke(); curve(-1.5, front); ctx.stroke();
+      if (cfront > .01) {
+        ctx.strokeStyle = CONTOUR_OUTER;
+        curve(2.6, cfront); ctx.stroke(); curve(-2.6, cfront); ctx.stroke();
+        ctx.strokeStyle = CONTOUR_INNER;
+        curve(1.5, cfront); ctx.stroke(); curve(-1.5, cfront); ctx.stroke();
+      }
       curve(0, front);
       ctx.lineWidth = 5; ctx.strokeStyle = RIDGE_GLOW; ctx.stroke();
       ctx.lineWidth = 1.5; ctx.strokeStyle = RIDGE; ctx.stroke();
@@ -524,14 +527,15 @@ p { margin: 0; text-wrap: pretty; }
         ctx.font = FONT; ctx.textBaseline = 'alphabetic';
         const w = measure(READS);
         const lx = clamp(penX - w / 2, padX, W - padX - w);
-        // Above the upper contour, over the whole width of the label, so it never sits on the band
+        // Above the upper contour over the width of the label, so it clears the band, but never far from the pen:
+        // on a phone the label spans a quarter of the plot and the band can rise a long way inside that
         let top = penV - 2.6 * penS;
         for (let i = 0; i <= 8; i++) {
           const u = clamp((lx + w * i / 8 - plotX0) / plotW, 0, 1);
           const v = sample(ridge, u) - 2.6 * sample(sig, u);
           if (v < top) top = v;
         }
-        const ly = Math.max(14, Y(top) - 12);
+        const ly = Math.max(14, Y(top) - 12, penY - 64);
         ctx.globalAlpha = labelA; ctx.fillStyle = CYAN_FILL;
         tracked(READS, lx, ly);
       }
