@@ -613,8 +613,13 @@ p { margin: 0; text-wrap: pretty; }
      4 s before the first disruption. Reduced motion jumps on to 6 s into a disruption and holds that still. */
   var warm = rm.matches ? 34 : 24;
   for (var s = 0; s < warm * 50; s++) step(0.02);
+  /* The warm-up's arrivals are taken back out of the figures so the first paint reads 48,200, as the markup does */
+  var extra = total - 48200, take = [Math.round(extra * 0.37), Math.round(extra * 0.4), 0];
+  take[2] = extra - take[0] - take[1];
+  for (var q = 0; q < 3; q++) tally[q] -= take[q];
+  total = 48200;
   if (rm.matches) pauseBtn.setAttribute('aria-pressed', 'true');
-  layout(); draw();
+  layout(); draw(true);
   fig.classList.add('is-live');
   start();
 })();
