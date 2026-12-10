@@ -527,15 +527,15 @@ p { margin: 0; text-wrap: pretty; }
         ctx.font = FONT; ctx.textBaseline = 'alphabetic';
         const w = measure(READS);
         const lx = clamp(penX - w / 2, padX, W - padX - w);
-        // Above the upper contour over the width of the label, so it clears the band, but never far from the pen:
-        // on a phone the label spans a quarter of the plot and the band can rise a long way inside that
-        let top = penV - 2.6 * penS;
+        // Above the band's core over the width of the label (it may share the faint fringe), and no further from the
+        // pen than a third of the plot: on a phone the label spans a quarter of the plot and the band can rise inside that
+        let top = penV - 2 * penS;
         for (let i = 0; i <= 8; i++) {
           const u = clamp((lx + w * i / 8 - plotX0) / plotW, 0, 1);
-          const v = sample(ridge, u) - 2.6 * sample(sig, u);
+          const v = sample(ridge, u) - 2 * sample(sig, u);
           if (v < top) top = v;
         }
-        const ly = Math.max(14, Y(top) - 12, penY - 64);
+        const ly = Math.max(14, Y(top) - 10, penY - plotH * .34);
         ctx.globalAlpha = labelA; ctx.fillStyle = CYAN_FILL;
         tracked(READS, lx, ly);
       }
