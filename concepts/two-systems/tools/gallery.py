@@ -12,8 +12,8 @@ G = H / 'gallery'
 ORDER = [
     ('the-handoff', 'The handoff'),
     ('fifteen-minutes', 'Fifteen minutes'),
-    ('pattern-emerges', 'The pattern emerges'),
     ('the-count', 'The count'),
+    ('pattern-emerges', 'The pattern emerges'),
     ('two-lenses', 'Two lenses'),
     ('not-brightness', 'Not brightness'),
 ]
