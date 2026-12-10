@@ -186,7 +186,8 @@ p { margin: 0; text-wrap: pretty; }
 .count-tally { margin-top: clamp(20px, 2.4vw, 30px); }
 .count-tally .count-label { margin-bottom: 8px; }
 .count-total { font: 400 clamp(32px, 3vw, 40px)/1.1 var(--display); letter-spacing: -.02em; color: var(--on-night); font-variant-numeric: tabular-nums lining-nums; }
-.count-classes { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; color: var(--on-night-muted); font-variant-numeric: tabular-nums lining-nums; }
+/* The tallies take the display face: it has tabular figures (DM Sans does not), so the digits hold still as they climb */
+.count-classes { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 0; padding: 0; list-style: none; font: 500 14px/1.4 var(--display); letter-spacing: .01em; color: var(--on-night-muted); font-variant-numeric: tabular-nums lining-nums; }
 .count-classes li { display: inline-flex; align-items: center; gap: 8px; }
 .count-classes i { flex: none; width: 7px; height: 7px; border-radius: 50%; }
 .count-classes .c1 i { background: #8DB4DE; }
