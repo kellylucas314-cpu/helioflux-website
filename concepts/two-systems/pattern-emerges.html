@@ -178,7 +178,7 @@ p { margin: 0; text-wrap: pretty; }
 
 /* The new figure: a night chart. Photons land as pale dots; LuminAI draws the ridge of their pattern.
    It sits straight on the section ground, no box. The pause control is for keyboards only. */
-.pattern-art canvas { width: 100%; height: auto; aspect-ratio: 1040 / 420; }
+.pattern-art canvas { width: 100%; height: auto; aspect-ratio: 1040 / 360; }
 .pattern-art figcaption { margin-top: 18px; text-align: center; font: 400 15px/1.5 var(--body); color: var(--on-night-muted); }
 .pattern-art .pause {
   position: absolute; top: 8px; right: 8px;
@@ -251,8 +251,8 @@ p { margin: 0; text-wrap: pretty; }
 
 /* The pattern emerges.
    QSense: single photons rain onto a night chart (time across, energy up), each a brief white flash that settles to a
-   pale dot. Their positions come from a hidden distribution, so a loose wavy band builds up. LuminAI: from six seconds
-   a thin cyan ridge is drawn through the crest of the density, with faint contours around it, revealed left to right.
+   pale dot. Their positions come from a hidden distribution, so a loose wavy band builds up. LuminAI: from under four
+   seconds a thin cyan ridge is drawn through the crest of the density, with faint contours around it, revealed left to right.
    Complete at sixteen seconds, held four, faded, restarted with a new hidden pattern. Reduced motion draws the end state. */
 (() => {
   const art = document.querySelector('.pattern-art');
@@ -263,12 +263,16 @@ p { margin: 0; text-wrap: pretty; }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Timeline in seconds
-  const RAIN = 16, READ_FROM = 6, HOLD = 4, FADE = 1.2, GAP = .4;
+  const RAIN = 16, READ_FROM = 3.6, HOLD = 4, FADE = 1.2, GAP = .4;
   const CYCLE = RAIN + HOLD + FADE + GAP;
   const FLASH = .42;
   const MAXN = 2700;                       // 2500 in the rain plus a trickle during the hold
 
+  // Colors as ready strings, so the frame loop builds none
   const CYAN = '72,158,190', PALE = '141,180,222';
+  const CYAN_FILL = 'rgb(' + CYAN + ')', PALE_FILL = 'rgb(' + PALE + ')';
+  const CONTOUR_OUTER = 'rgba(' + CYAN + ',.16)', CONTOUR_INNER = 'rgba(' + CYAN + ',.32)';
+  const RIDGE_GLOW = 'rgba(' + CYAN + ',.12)', RIDGE = 'rgba(' + CYAN + ',.95)';
   const FONT = '600 11px "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif';
   const TRACK = 1.54;                      // .14em at 11px
   const QSENSE = 'QSENSE', COUNTS = 'COUNTS', READS = 'LUMINAI READS';
@@ -276,7 +280,7 @@ p { margin: 0; text-wrap: pretty; }
   // Density grid in normalized plot space (u across, v down)
   const C = 120, R = 44;
   const counts = new Float32Array(C * R), pass = new Float32Array(C * R), smooth = new Float32Array(C * R);
-  const kx = kernel(3), ky = kernel(1.6);
+  const kx = kernel(4), ky = kernel(1.8);  // wide enough that the ridge holds still while the band is still sparse
   const rawR = new Float32Array(C), rawS = new Float32Array(C), wgt = new Float32Array(C);
   const ridgeT = new Float32Array(C).fill(.5), sigT = new Float32Array(C).fill(.07);
   const ridge = new Float32Array(C).fill(.5), sig = new Float32Array(C).fill(.07);
@@ -389,10 +393,10 @@ p { margin: 0; text-wrap: pretty; }
     }
     for (let j = 0; j < C; j++) {
       let w = 0, a = 0, b = 0;
-      for (let d = -3; d <= 3; d++) {
+      for (let d = -5; d <= 5; d++) {
         const jj = j + d;
         if (jj < 0 || jj >= C) continue;
-        const ww = wgt[jj] * (4 - Math.abs(d));
+        const ww = wgt[jj] * (6 - Math.abs(d));
         w += ww; a += rawR[jj] * ww; b += rawS[jj] * ww;
       }
       if (w > 0) { ridgeT[j] = a / w; sigT[j] = b / w; }
@@ -451,7 +455,8 @@ p { margin: 0; text-wrap: pretty; }
     while (landed < target) { land(landed, true); landed += 1; }
     while (fTail !== fHead && clock - ft[fTail] >= FLASH) fTail = (fTail + 1) % FMAX;
     if (landed > computedAt && clock - lastCompute >= .12) { blur(); read(); lastCompute = clock; computedAt = landed; if (snap) { ridge.set(ridgeT); sig.set(sigT); snap = false; } }
-    const a = 1 - Math.exp(-dt * 3);
+    // The drawn ridge glides toward each new estimate rather than stepping with it
+    const a = 1 - Math.exp(-dt * 1.6);
     for (let j = 0; j < C; j++) { ridge[j] += (ridgeT[j] - ridge[j]) * a; sig[j] += (sigT[j] - sig[j]) * a; }
   }
 
@@ -485,11 +490,8 @@ p { margin: 0; text-wrap: pretty; }
       const e = 1 - clamp((clock - ft[i]) / FLASH, 0, 1);
       if (e <= 0) continue;
       const x = fx[i], y = fy[i];
-      ctx.globalAlpha = e * e * .4 * fade;
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x, y - 2 - 12 * e); ctx.lineTo(x, y - 2); ctx.stroke();
       ctx.globalAlpha = e * .25 * fade;
-      ctx.fillStyle = 'rgb(' + PALE + ')';
+      ctx.fillStyle = PALE_FILL;
       ctx.beginPath(); ctx.arc(x, y, 2.5 + 5 * e, 0, 6.2832); ctx.fill();
       ctx.globalAlpha = e * fade;
       ctx.fillStyle = '#fff';
@@ -499,20 +501,20 @@ p { margin: 0; text-wrap: pretty; }
     // LuminAI: contours around the band, the ridge through its crest, the reading point and its label
     if (progress > 0) {
       const front = progress;
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(' + CYAN + ',' + (.16 * fade) + ')';
-      curve(2.6, front); ctx.stroke(); curve(-2.6, front); ctx.stroke();
-      ctx.strokeStyle = 'rgba(' + CYAN + ',' + (.32 * fade) + ')';
-      curve(1.5, front); ctx.stroke(); curve(-1.5, front); ctx.stroke();
       ctx.globalAlpha = fade;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = CONTOUR_OUTER;
+      curve(2.6, front); ctx.stroke(); curve(-2.6, front); ctx.stroke();
+      ctx.strokeStyle = CONTOUR_INNER;
+      curve(1.5, front); ctx.stroke(); curve(-1.5, front); ctx.stroke();
       curve(0, front);
-      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(' + CYAN + ',.12)'; ctx.stroke();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(' + CYAN + ',.95)'; ctx.stroke();
+      ctx.lineWidth = 5; ctx.strokeStyle = RIDGE_GLOW; ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = RIDGE; ctx.stroke();
 
       const penX = X(front), penV = sample(ridge, front), penS = sample(sig, front), penY = Y(penV);
       const pen = progress < 1 ? 1 : clamp(1 - (clock - RAIN) / .6, 0, 1);
       if (pen > 0) {
-        ctx.globalAlpha = pen * .18 * fade; ctx.fillStyle = 'rgb(' + CYAN + ')';
+        ctx.globalAlpha = pen * .18 * fade; ctx.fillStyle = CYAN_FILL;
         ctx.beginPath(); ctx.arc(penX, penY, 8, 0, 6.2832); ctx.fill();
         ctx.globalAlpha = pen * fade; ctx.fillStyle = '#fff';
         ctx.beginPath(); ctx.arc(penX, penY, 2.2, 0, 6.2832); ctx.fill();
@@ -530,7 +532,7 @@ p { margin: 0; text-wrap: pretty; }
           if (v < top) top = v;
         }
         const ly = Math.max(14, Y(top) - 12);
-        ctx.globalAlpha = labelA; ctx.fillStyle = 'rgb(' + CYAN + ')';
+        ctx.globalAlpha = labelA; ctx.fillStyle = CYAN_FILL;
         tracked(READS, lx, ly);
       }
     }
@@ -542,7 +544,7 @@ p { margin: 0; text-wrap: pretty; }
     ctx.fillStyle = 'rgba(255,255,255,.88)';
     let x = tracked(QSENSE, plotX0, ly);
     x += measure(' ') + TRACK * 2;
-    ctx.fillStyle = 'rgb(' + CYAN + ')';
+    ctx.fillStyle = CYAN_FILL;
     tracked(COUNTS, x, ly);
   }
 

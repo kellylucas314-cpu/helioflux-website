@@ -182,7 +182,8 @@ p { margin: 0; text-wrap: pretty; }
   font: 600 11px/1.4 var(--display); letter-spacing: .14em; text-transform: uppercase;
   color: var(--teal-night); white-space: nowrap;
 }
-.handoff__seam { position: absolute; left: 55%; top: 26px; bottom: 50px; width: 1px; background: var(--rule-night); }
+/* The seam is the one line the figure is about, so it sits between a rule and a drawn line */
+.handoff__seam { position: absolute; left: 55%; top: 26px; bottom: 50px; width: 1px; background: rgba(255, 255, 255, .26); }
 .handoff__sys { top: 0; }
 .handoff__sys--q { left: 55%; transform: translateX(calc(-100% - 14px)); }
 .handoff__sys--l { left: 55%; margin-left: 14px; }
@@ -211,7 +212,7 @@ p { margin: 0; text-wrap: pretty; }
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
 @media (max-width: 560px) {
-  .handoff__stage { --vertical: 1; height: 400px; }
+  .handoff__stage { --vertical: 1; height: 440px; }
   .handoff__seam { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 1px; }
   .handoff__sys--q { left: 0; top: auto; bottom: calc(50% + 10px); transform: none; }
   .handoff__sys--l { left: 0; top: calc(50% + 10px); margin-left: 0; }
@@ -300,11 +301,14 @@ p { margin: 0; text-wrap: pretty; }
   var RATE0 = [3.4, 3.2, 2.8];       // steady arrivals per second, per class
   var RATE_DIS = [1.1, 1.6, 2.1];    // disrupted base rate: the mix shifts toward teal
   var MIX_DIS = [0.15, 0.45];        // cumulative class odds inside a disrupted cluster
+  var MEAN0 = [RATE0[0] + 1 / 3, RATE0[1] + 1 / 3, RATE0[2] + 1 / 3];   // steady mean including clusters
   var H_RANGE = [[24, 36], [16, 30], [10, 22]];   // tick height by energy: bluer photons carry more
-  var SPEED = 90;                    // px per second along the line
-  var CYCLE = 30, DIS_FROM = 10, DIS_TO = 20;    // seconds: disrupted births in [10, 20) of each cycle
+  var SPEED = 90;                    // px per recording second along the line
+  var CYCLE = 26, DIS_FROM = 2, DIS_TO = 12;     // real seconds: disrupted births in [2, 12) of each cycle
   var TAU1 = 0.75, TAU2 = 0.3;       // running average of counts crossing the seam, two stages
   var READ_LAG = 1.0;                // the reading settles a moment after the counts cross
+  var PHONE_TSCALE = 0.75;           // phones replay the same recording a little slower, so the short
+                                     // braid below the seam holds more history at the same shape
   var SEED = 48200;
   var FADE_IN = 20, FADE_OUT = 72, FAN = 40, COLLAPSE = 28;
   var DU = 2;                        // one curve sample every 2px of travel
@@ -320,12 +324,15 @@ p { margin: 0; text-wrap: pretty; }
   var t = 0, ticks = [], pending = [], nextBase = [0, 0, 0], nextCluster = 0;
   var r1 = [0, 0, 0], r2 = [0, 0, 0], cur = [0, 0, 0, 0];
   var count = SEED, countDirty = true, pulse = 0, shown = -1;
+  var tscale = 1;                    // recording seconds per real second (see PHONE_TSCALE)
+  var forceReg = -1;                 // the reduced-motion still pins the regime; -1 follows the cycle
   var still = reduceQ.matches;       // reduced motion: draw one representative frame and stop
 
   function expRand(rate) { return -Math.log(1 - Math.random()) / rate; }
-  function regimeAt(time) {
-    if (still || time < 0) return 0;
-    var c = time % CYCLE;
+  function regimeAt(time) {          // time in recording seconds; the cycle runs in real seconds
+    if (forceReg >= 0) return forceReg;
+    if (time < 0) return 0;
+    var c = (time / tscale) % CYCLE;
     return (c >= DIS_FROM && c < DIS_TO) ? 1 : 0;
   }
   function pickClass(reg) {
@@ -359,14 +366,14 @@ p { margin: 0; text-wrap: pretty; }
     // the seam absorbs what reaches it; each count feeds its class average
     var d1 = Math.exp(-dt / TAU1), d2 = 1 - Math.exp(-dt / TAU2);
     for (c = 0; c < 3; c++) r1[c] *= d1;
-    pulse *= Math.exp(-dt / 0.22);
+    pulse *= Math.exp(-dt / 0.3);
     for (i = ticks.length - 1; i >= 0; i--) {
-      if ((t - ticks[i].tb) * SPEED >= seam) { r1[ticks[i].c] += 1 / TAU1; pulse = 1; ticks.splice(i, 1); }
+      if ((t - ticks[i].tb) * SPEED >= seam) { r1[ticks[i].c] += 1 / TAU1; pulse = Math.min(1, pulse + 0.5); ticks.splice(i, 1); }
     }
     var m = 0;
     for (c = 0; c < 3; c++) {
       r2[c] += (r1[c] - r2[c]) * d2;
-      cur[c] = Math.tanh((r2[c] - RATE0[c]) / RATE0[c]);
+      cur[c] = Math.tanh((r2[c] - MEAN0[c]) / MEAN0[c]);
       m += cur[c];
     }
     cur[3] = m / 3;
@@ -456,10 +463,10 @@ p { margin: 0; text-wrap: pretty; }
     ctx.lineJoin = 'round';
     for (c = 0; c < 3; c++) { ctx.strokeStyle = COLORS[c]; curve(c); }
 
-    // the handoff point brightens with each count it takes in
+    // the handoff point stays lit while counts keep coming and dims in a gap
     ctx.fillStyle = '#fff';
-    ctx.globalAlpha = 0.55 + 0.45 * pulse;
-    ctx.beginPath(); ctx.arc(seam, 0, (1.6 + 2.2 * pulse) * ts, 0, TWO_PI); ctx.fill();
+    ctx.globalAlpha = 0.6 + 0.4 * pulse;
+    ctx.beginPath(); ctx.arc(seam, 0, (1.8 + 1.6 * pulse) * ts, 0, TWO_PI); ctx.fill();
     ctx.globalAlpha = 1;
 
     // nothing pops at either cut
@@ -496,8 +503,8 @@ p { margin: 0; text-wrap: pretty; }
     if (!W || !H) return false;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    if (vertical) { L = H; seam = L * 0.5; ts = 1.2; amp = 52; cx = W / 2; }
-    else { L = W; seam = L * 0.55; ts = 1; amp = 44; baseline = Math.round(H * 0.508); }
+    if (vertical) { L = H; seam = L * 0.5; ts = 1.2; amp = 52; cx = W / 2; tscale = PHONE_TSCALE; }
+    else { L = W; seam = L * 0.55; ts = 1; amp = 44; baseline = Math.round(H * 0.508); tscale = 1; }
     nSamp = Math.ceil((L - seam) / DU) + 3;
     samples = new Float32Array(nSamp * 4); head = 0; scroll = 0;
     fadeIn = ctx.createLinearGradient(0, 0, FADE_IN, 0);
@@ -511,15 +518,23 @@ p { margin: 0; text-wrap: pretty; }
   // Fill the line before anyone sees it: run the recording for as long as a photon takes to cross,
   // plus a few seconds, so the figure is complete on the first frame. The counter keeps its value.
   function reset() {
-    ticks.length = 0; pending.length = 0; pulse = 0;
+    ticks.length = 0; pending.length = 0; pulse = 0; forceReg = -1;
     var warm = L / SPEED + 4;
     t = -warm;
-    for (var c = 0; c < 3; c++) { r1[c] = RATE0[c]; r2[c] = RATE0[c]; nextBase[c] = t + expRand(RATE0[c]); }
+    for (var c = 0; c < 3; c++) { r1[c] = MEAN0[c]; r2[c] = MEAN0[c]; nextBase[c] = t + expRand(RATE0[c]); }
     nextCluster = t + expRand(1 / 3.5);
     var saved = count;
-    var steps = Math.ceil(warm * 60);
-    for (var i = 0; i < steps; i++) step(1 / 60);
+    var steps = Math.ceil(warm * 60), i;
+    for (i = 0; i < steps; i++) step(1 / 60);
     t = Math.max(t, 0);
+    if (still) {
+      // The still shows the payoff: bursty counts have crossed the seam and the reading has flipped,
+      // with the steady braid still visible further along the line.
+      forceReg = 1;
+      steps = Math.ceil((seam / SPEED + 3.5) * 60);
+      for (i = 0; i < steps; i++) step(1 / 60);
+      pulse = 0.6;
+    }
     count = saved; countDirty = true; shown = -1;
   }
 
@@ -531,7 +546,7 @@ p { margin: 0; text-wrap: pretty; }
     var dt = last ? (now - last) / 1000 : 1 / 60;
     last = now;
     if (dt > 0.05) dt = 0.05;
-    step(dt); draw(); readouts();
+    step(dt * tscale); draw(); readouts();
     raf = requestAnimationFrame(frame);
   }
   function update() {
