@@ -169,12 +169,13 @@ p { margin: 0; text-wrap: pretty; }
 }
 
 /* ---------- The figure: two lenses ----------
-   One round viewport on a field of living tissue: faint cell outlines on the night ground, a thin
-   cyan-tinted rim. A vertical divider sweeps across it and can be dragged or moved with the arrow
-   keys. Left of the divider the field shows only what QSense counts: single photon hits landing and
-   fading, denser in some cells. Right of it the same cells carry the trace LuminAI reads from those
-   hits, a gentle even wave in each, and one cell in the upper right reads irregular. The tissue and
-   the divider are canvas; the two system names, the tag and the caption are HTML so they stay crisp. */
+   One round viewport on a field of living tissue: faint cell membranes on the night ground, each
+   drawn once between its two cells, and a thin cyan-tinted rim. A vertical divider sweeps across it
+   and can be dragged or moved with the arrow keys. Left of the divider the field shows only what
+   QSense counts: single photon hits landing and fading, denser in some cells. Right of it, under one
+   flat tint, the same cells carry the trace LuminAI reads from those hits, a gentle even wave in
+   each, and one cell in the upper right reads irregular. The tissue and the divider are canvas; the
+   two system names, the tag and the caption are HTML so they stay crisp. */
 .lens-fig { position: relative; max-width: 1040px; margin: clamp(8px, 1.5vw, 20px) auto 0; }
 .lens__head {
   width: min(520px, 100%); margin: 0 auto 22px;
@@ -194,7 +195,6 @@ p { margin: 0; text-wrap: pretty; }
 .lens canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lens:focus-visible, .night .lens:focus-visible { outline: 1px solid var(--cyan); outline-offset: 5px; border-radius: 50%; }
 .lens__tag { position: absolute; left: 0; top: 0; line-height: 1.3; color: var(--cyan); opacity: 0; pointer-events: none; }
-@media (max-width: 480px) { .lens__tag { white-space: normal; width: min-content; } }
 .lens-fig figcaption {
   margin: 22px auto 0; max-width: 62ch; text-align: center;
   font-size: 14px; line-height: 1.5; color: var(--on-night-muted);
@@ -301,10 +301,10 @@ p { margin: 0; text-wrap: pretty; }
 
   // geometry (set in layout)
   var S = 0, R = 0, dpr = 1, ts = 1, cellSize = 56;
-  var cells = [], irr = null;
+  var cells = [], irr = null, outline = null, irrPath = null;   // membranes once each, as paths
   var sprites = [null, null, null], gR = 7;
   var jag = new Float32Array(256);           // the irregular cell's spiky trace, one sample per px
-  var shelf = [0, 0, 0], leader = [0, 0, 0, 0], tagW = 0, tagH = 0;
+  var shelf = [0, 0, 0], leader = [0, 0, 0, 0], tagBox = [0, 0, 0, 0], tagW = 0, tagH = 0;
 
   // photon specks: a fixed pool, no allocation while running
   var sx = new Float32Array(POOL), sy = new Float32Array(POOL), st = new Float32Array(POOL);
@@ -315,6 +315,7 @@ p { margin: 0; text-wrap: pretty; }
   // state
   var t = 0, theta = Math.PI, dx = 0, mode = 0;   // mode 0 sweep, 1 held by the user, 2 blending back
   var holdUntil = 0, blendFrom = 0, blendT0 = 0, lastDir = 1, dragging = false, tagA = -1;
+  var kbHold = false;                        // a keyboard user has the slider: it stays where they put it
   var still = reduceQ.matches;               // reduced motion: draw one representative frame and stop
 
   function mulberry32(a) {
@@ -437,8 +438,17 @@ p { margin: 0; text-wrap: pretty; }
     for (k = 0; k < sites.length; k++) { sites[k][0] += (rnd() - 0.5) * 0.34 * sp; sites[k][1] += (rnd() - 0.5) * 0.34 * sp; }
     polys = voronoi(sites, square, reach);
 
+    // Neighbouring cells share their vertices, so each membrane is listed once and drawn once: a
+    // single hairline between two cells, bowed a little so the tissue does not read as paving.
+    var vxs = [], vys = [], vmap = Object.create(null), emap = Object.create(null), E = [];
+    function vid(x, y) {
+      var key = Math.round(x * 2) + ',' + Math.round(y * 2);
+      var id = vmap[key];
+      if (id === undefined) { id = vxs.length; vmap[key] = id; vxs.push(x); vys.push(y); }
+      return id;
+    }
     cells = [];
-    var gap = 2;
+    var r2 = (R - 4) * (R - 4);
     for (i = 0; i < polys.length; i++) {
       var poly = polys[i];
       if (poly.length < 3) continue;
@@ -446,19 +456,27 @@ p { margin: 0; text-wrap: pretty; }
       var anyIn = c[0] * c[0] + c[1] * c[1] < R * R;
       for (k = 0; k < poly.length && !anyIn; k++) anyIn = poly[k][0] * poly[k][0] + poly[k][1] * poly[k][1] < R * R;
       if (!anyIn) continue;
-      var n = poly.length, pts = new Float32Array(n * 2), mids = new Float32Array(n * 2);
+      var n = poly.length, pts = new Float32Array(n * 2), ids = new Int32Array(n), edges = new Int32Array(n);
       var cx = c[0] + R, cy = c[1] + R, minY = Infinity, minX = Infinity, maxX = -Infinity;
       for (k = 0; k < n; k++) {
-        var vx = poly[k][0] - c[0], vy = poly[k][1] - c[1], d = Math.sqrt(vx * vx + vy * vy) || 1;
-        var f = Math.max(0.2, 1 - gap / d);
-        pts[2 * k] = cx + vx * f; pts[2 * k + 1] = cy + vy * f;
+        pts[2 * k] = poly[k][0] + R; pts[2 * k + 1] = poly[k][1] + R;
+        ids[k] = vid(pts[2 * k], pts[2 * k + 1]);
         if (pts[2 * k + 1] < minY) minY = pts[2 * k + 1];
         if (pts[2 * k] < minX) minX = pts[2 * k];
         if (pts[2 * k] > maxX) maxX = pts[2 * k];
       }
       for (k = 0; k < n; k++) {
-        var j = (k + 1) % n;
-        mids[2 * k] = (pts[2 * k] + pts[2 * j]) / 2; mids[2 * k + 1] = (pts[2 * k + 1] + pts[2 * j + 1]) / 2;
+        var va = ids[k], vb = ids[(k + 1) % n];
+        if (va === vb) { edges[k] = -1; continue; }
+        var lo = va < vb ? va : vb, hi = va < vb ? vb : va, ekey = lo + ':' + hi, e = emap[ekey];
+        if (e === undefined) {
+          var ax = vxs[lo], ay = vys[lo], bx = vxs[hi], by = vys[hi];
+          var ex = bx - ax, ey = by - ay, len = Math.sqrt(ex * ex + ey * ey) || 1;
+          var bow = (rnd() - 0.5) * 0.16 * len;
+          e = E.length / 6; emap[ekey] = e;
+          E.push(ax, ay, (ax + bx) / 2 - ey / len * bow, (ay + by) / 2 + ex / len * bow, bx, by);
+        }
+        edges[k] = e;
       }
       var rIn = Infinity;
       for (k = 0; k < n; k++) {
@@ -467,27 +485,42 @@ p { margin: 0; text-wrap: pretty; }
         if (dd < rIn) rIn = dd;
       }
       var chord = hChord(pts, n, cy) || [cx - rIn, cx + rIn];
-      var w = chord[1] - chord[0];
+      var w = chord[1] - chord[0], tx0 = chord[0] + 0.24 * w, tx1 = chord[1] - 0.24 * w;
+      var dist = Math.sqrt(c[0] * c[0] + c[1] * c[1]);
       var bright = rnd() < 0.28;
       var b0 = 0.2 + rnd() * 0.3, b1 = b0 + 0.2 + rnd() * 0.3;
       cells.push({
-        pts: pts, mids: mids, n: n, cx: cx, cy: cy, rIn: rIn, minY: minY, minX: minX, maxX: maxX,
-        tx0: chord[0] + 0.2 * w, tx1: chord[1] - 0.2 * w,
+        pts: pts, edges: edges, n: n, cx: cx, cy: cy, rIn: rIn, minY: minY, minX: minX, maxX: maxX,
+        tx0: tx0, tx1: tx1,
+        traced: (tx0 - R) * (tx0 - R) + (cy - R) * (cy - R) < r2 && (tx1 - R) * (tx1 - R) + (cy - R) * (cy - R) < r2,
         lam: 8 + rnd() * 3, ph: rnd() * TWO_PI,
-        rate: bright ? 3.0 : 1.15, b0: b0, b1: b1, next: 0, quiet: false,
-        dist: Math.sqrt(c[0] * c[0] + c[1] * c[1])
+        rate: dist < R ? (bright ? 3.0 : 1.15) : 0, b0: b0, b1: b1, next: 0, quiet: false,
+        dist: dist
       });
     }
-    // the irregular cell: the one nearest a point in the upper right, fully inside the rim
-    var tx = R + 0.44 * R, ty = R - 0.28 * R, best = Infinity;
+    // the membranes as one path; edges that never reach the rim are left out
+    outline = new Path2D();
+    for (i = 0; i < E.length; i += 6) {
+      if (segDist(R, R, E[i], E[i + 1], E[i + 4], E[i + 5]) > R + 10) continue;
+      outline.moveTo(E[i], E[i + 1]); outline.quadraticCurveTo(E[i + 2], E[i + 3], E[i + 4], E[i + 5]);
+    }
+    // the irregular cell: the one nearest a point in the upper right, fully inside the rim, far
+    // enough right that the divider only brushes it at the end of its sweep
+    var tx = R + 0.56 * R, ty = R - 0.3 * R, best = Infinity;
     irr = cells[0];
     for (i = 0; i < cells.length; i++) {
       c = cells[i];
       if (c.dist + c.rIn * 1.4 > R - 6) continue;
-      var e = (c.cx - tx) * (c.cx - tx) + (c.cy - ty) * (c.cy - ty);
-      if (e < best) { best = e; irr = c; }
+      var dq = (c.cx - tx) * (c.cx - tx) + (c.cy - ty) * (c.cy - ty);
+      if (dq < best) { best = dq; irr = c; }
     }
     irr.rate = 0;
+    irrPath = new Path2D();
+    for (k = 0; k < irr.n; k++) {
+      var ei = irr.edges[k] * 6;
+      if (ei < 0) continue;
+      irrPath.moveTo(E[ei], E[ei + 1]); irrPath.quadraticCurveTo(E[ei + 2], E[ei + 3], E[ei + 4], E[ei + 5]);
+    }
     // its trace: mostly flat with sharp spikes at uneven intervals
     for (i = 0; i < 256; i++) jag[i] = (rnd() - 0.5) * 0.7;
     var p = 3;
@@ -517,7 +550,8 @@ p { margin: 0; text-wrap: pretty; }
   }
 
   /* The tag sits above the irregular cell on a hairline shelf, inside the rim, with a leader down to
-     the cell. On phones the tag wraps to two lines (CSS) so it fits the chord. */
+     the cell. It stays on one line at every width: the chord at its height has room for it, and it
+     slides left along that chord when the cell sits near the rim. */
   function placeTag() {
     tagEl.style.left = '0px'; tagEl.style.top = '0px';
     tagW = tagEl.offsetWidth; tagH = tagEl.offsetHeight;
@@ -533,6 +567,7 @@ p { margin: 0; text-wrap: pretty; }
     xA = Math.round(xA);
     tagEl.style.left = xA + 'px'; tagEl.style.top = yTop + 'px';
     shelf[0] = xA; shelf[1] = xA + tagW; shelf[2] = yTag + 0.5;
+    tagBox[0] = xA; tagBox[1] = yTop; tagBox[2] = xA + tagW; tagBox[3] = yTag;
     if (irr.cx >= xA + 4 && irr.cx <= xA + tagW - 4) {
       var lx = Math.round(irr.cx) + 0.5;
       leader[0] = lx; leader[1] = yTag + 0.5; leader[2] = lx; leader[3] = vTop(irr.pts, irr.n, lx) + 2;
@@ -552,7 +587,7 @@ p { margin: 0; text-wrap: pretty; }
   function spawnAt(cell, time) {
     if (!freeTop) return;
     var i = freeStack[--freeTop];
-    var a = Math.random() * TWO_PI, rr = cell.rIn * 0.92 * Math.sqrt(Math.random());
+    var a = Math.random() * TWO_PI, rr = cell.rIn * 0.82 * Math.sqrt(Math.random());
     sx[i] = cell.cx + Math.cos(a) * rr; sy[i] = cell.cy + Math.sin(a) * rr;
     st[i] = time; sl[i] = 0.6 + Math.random() * 0.7; ss[i] = 0.75 + Math.random() * 0.5;
     var u = Math.random();
@@ -594,11 +629,6 @@ p { margin: 0; text-wrap: pretty; }
   }
 
   /* ---- drawing ---- */
-  function cellPath(c) {
-    var p = c.pts, m = c.mids, n = c.n;
-    ctx.moveTo(m[2 * (n - 1)], m[2 * (n - 1) + 1]);
-    for (var i = 0; i < n; i++) ctx.quadraticCurveTo(p[2 * i], p[2 * i + 1], m[2 * i], m[2 * i + 1]);
-  }
   function wave(c) {
     var k = TWO_PI / c.lam, ph = c.ph + k * WAVE_V * t, x = c.tx0, x1 = c.tx1, A = WAVE_A * ts;
     ctx.moveTo(x, c.cy + A * Math.sin(k * x + ph));
@@ -616,27 +646,25 @@ p { margin: 0; text-wrap: pretty; }
     ctx.save();
     ctx.beginPath(); ctx.arc(R, R, R, 0, TWO_PI); ctx.clip();
 
-    // the tissue: faint outlines across the whole field
-    ctx.lineWidth = 1; ctx.lineJoin = 'round';
-    ctx.strokeStyle = OUTLINE;
-    ctx.beginPath();
-    for (i = 0; i < cells.length; i++) cellPath(cells[i]);
-    ctx.stroke();
+    // right of the divider, under everything: one flat tint, the side that is being read
+    ctx.fillStyle = TINT;
+    ctx.fillRect(dx, 0, S - dx + 2, S);
 
-    // right of the divider: the cells as LuminAI reads them
+    // the tissue: every membrane once, faint, across the whole field
+    ctx.lineWidth = 1; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke(outline);
+
+    // right of the divider: the trace LuminAI reads in each cell
     ctx.save();
     ctx.beginPath(); ctx.rect(dx, -2, S - dx + 4, S + 4); ctx.clip();
-    ctx.fillStyle = TINT;
-    ctx.beginPath();
-    for (i = 0; i < cells.length; i++) { c = cells[i]; if (c.maxX > dx) cellPath(c); }
-    ctx.fill();
     ctx.strokeStyle = TRACE;
     ctx.beginPath();
-    for (i = 0; i < cells.length; i++) { c = cells[i]; if (c !== irr && !c.quiet && c.tx1 > dx) wave(c); }
+    for (i = 0; i < cells.length; i++) { c = cells[i]; if (c !== irr && c.traced && !c.quiet && c.tx1 > dx) wave(c); }
     ctx.stroke();
     if (irr.maxX > dx) {
       ctx.strokeStyle = CYAN; ctx.lineWidth = 1.25;
-      ctx.beginPath(); cellPath(irr); ctx.stroke();
+      ctx.stroke(irrPath);
       ctx.lineWidth = 1;
       ctx.beginPath(); spiky(irr); ctx.stroke();
     }
@@ -661,23 +689,31 @@ p { margin: 0; text-wrap: pretty; }
     ctx.restore();
     ctx.restore();
 
-    // the divider: a chord of the circle with small end caps
+    // the tag and its leader fade only as the divider crosses the irregular cell: left of the line
+    // that cell is counted, not read, so there is nothing to flag
+    a = (irr.cx - dx) / (0.8 * irr.rIn) + 0.5;
+    if (a > 1) a = 1; else if (a < 0) a = 0;
+
+    // the divider: a chord of the circle with small end caps; it passes behind the tag, leaving a
+    // gap around the words and their shelf so the line never crosses the label
     var xr = Math.round(dx) + 0.5;
     var dyv = Math.sqrt(Math.max(0, R * R - (xr - R) * (xr - R)));
-    var y0 = Math.round(R - dyv) + 1.5, y1 = Math.round(R + dyv) - 1.5;
-    ctx.strokeStyle = DIVIDER; ctx.lineWidth = 1;
+    var yA = R - dyv, yB = R + dyv;
+    var y0 = Math.round(yA) + 1.5, y1 = Math.round(yB) - 1.5;
+    ctx.strokeStyle = DIVIDER; ctx.lineWidth = 1; ctx.lineCap = 'butt';
     ctx.beginPath();
-    ctx.moveTo(xr, R - dyv); ctx.lineTo(xr, R + dyv);
-    ctx.moveTo(xr - 4, y0); ctx.lineTo(xr + 4, y0);
+    if (a > 0.02 && xr > tagBox[0] - 6 && xr < tagBox[2] + 6) {
+      var gT = tagBox[1] - 5, gB = tagBox[3] + 5;
+      if (gT > yA) { ctx.moveTo(xr, yA); ctx.lineTo(xr, gT); }
+      if (y0 < gT) { ctx.moveTo(xr - 4, y0); ctx.lineTo(xr + 4, y0); }
+      ctx.moveTo(xr, gB); ctx.lineTo(xr, yB);
+    } else {
+      ctx.moveTo(xr, yA); ctx.lineTo(xr, yB);
+      ctx.moveTo(xr - 4, y0); ctx.lineTo(xr + 4, y0);
+    }
     ctx.moveTo(xr - 4, y1); ctx.lineTo(xr + 4, y1);
     ctx.stroke();
 
-    // the tag and its leader fade before the divider reaches the shelf, so the line never crosses
-    // the words, and in any case as the divider crosses the irregular cell
-    a = (irr.cx - dx) / (0.8 * irr.rIn) + 0.5;
-    var b = (shelf[0] - 8 - dx) / 14 + 1;
-    if (b < a) a = b;
-    if (a > 1) a = 1; else if (a < 0) a = 0;
     if (a > 0) {
       ctx.globalAlpha = a;
       ctx.strokeStyle = CYAN_LINE;
@@ -690,8 +726,11 @@ p { margin: 0; text-wrap: pretty; }
     if (Math.abs(a - tagA) > 0.015 || ((a === 0 || a === 1) && a !== tagA)) { tagA = a; tagEl.style.opacity = a; }
   }
 
+  var ariaPct = -1;
   function syncAria() {
     var pct = Math.round(100 * dx / S);
+    if (pct === ariaPct) return;
+    ariaPct = pct;
     lens.setAttribute('aria-valuenow', pct);
     lens.setAttribute('aria-valuetext', pct + ' percent');
   }
@@ -718,7 +757,7 @@ p { margin: 0; text-wrap: pretty; }
     if (still) {
       for (i = 0; i < cells.length; i++) {
         var c = cells[i];
-        if (c === irr || c.cx > dx + 8) continue;
+        if (c === irr || !c.rate || c.cx > dx + 8) continue;
         var k = c.rate > 2 ? 4 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 2.4);
         for (var q = 0; q < k; q++) spawnAt(c, -Math.random() * 0.7);
       }
@@ -739,7 +778,8 @@ p { margin: 0; text-wrap: pretty; }
     if (dt > 0.05) dt = 0.05;
     step(dt); draw();
     var sec = Math.floor(t);
-    if (sec !== ariaSec) { ariaSec = sec; syncAria(); }   // the slider value follows the sweep, once a second
+    // the slider value follows the sweep once a second, but never while a keyboard user holds it
+    if (sec !== ariaSec) { ariaSec = sec; if (!kbHold) syncAria(); }
     raf = requestAnimationFrame(frame);
   }
   function update() {
@@ -757,26 +797,55 @@ p { margin: 0; text-wrap: pretty; }
     var lo = DRAG_LO * S, hi = DRAG_HI * S;
     if (x < lo) x = lo; else if (x > hi) x = hi;
     if (x !== dx) lastDir = x > dx ? 1 : -1;
-    dx = x; mode = 1; holdUntil = t + HOLD;
+    dx = x; mode = 1; holdUntil = kbHold ? Infinity : t + HOLD;
     syncAria();
     if (!running) draw();
   }
-  var rectL = 0;
+  var rectL = 0, px0 = 0, py0 = 0, pending = false;
+  function beginDrag(e) {
+    pending = false; dragging = true;
+    try { lens.setPointerCapture(e.pointerId); } catch (err) { /* older engines */ }
+    setUser(e.clientX - rectL);
+  }
   lens.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     rectL = canvas.getBoundingClientRect().left;
-    dragging = true;
-    try { lens.setPointerCapture(e.pointerId); } catch (err) { /* older engines */ }
-    setUser(e.clientX - rectL);
+    px0 = e.clientX; py0 = e.clientY;
+    // a finger landing on the figure is usually the start of a scroll: the divider moves only once
+    // the finger has clearly gone sideways (or on a tap); a vertical pan is left to the browser
+    if (e.pointerType === 'touch') { pending = true; return; }
+    beginDrag(e);
   });
-  lens.addEventListener('pointermove', function (e) { if (dragging) setUser(e.clientX - rectL); });
+  lens.addEventListener('pointermove', function (e) {
+    if (dragging) { setUser(e.clientX - rectL); return; }
+    if (!pending) return;
+    var mx = e.clientX - px0, my = e.clientY - py0;
+    if (Math.abs(mx) > 6 && Math.abs(mx) > Math.abs(my)) beginDrag(e);
+  });
   function endDrag() {
+    pending = false;
     if (!dragging) return;
-    dragging = false; holdUntil = t + HOLD;
+    dragging = false; holdUntil = kbHold ? Infinity : t + HOLD;
   }
-  lens.addEventListener('pointerup', endDrag);
+  lens.addEventListener('pointerup', function (e) {
+    if (pending) { pending = false; setUser(e.clientX - rectL); holdUntil = kbHold ? Infinity : t + HOLD; return; }
+    endDrag();
+  });
   lens.addEventListener('pointercancel', endDrag);
   lens.addEventListener('lostpointercapture', endDrag);
+  // with keyboard focus the divider stays where it is put, and the slider value only changes on a
+  // key press; on blur it eases back into the sweep
+  lens.addEventListener('focus', function () {
+    var kb = true;
+    try { kb = lens.matches(':focus-visible'); } catch (err) { /* older engines: treat as keyboard */ }
+    if (!kb) return;
+    kbHold = true; mode = 1; holdUntil = Infinity; syncAria();
+  });
+  lens.addEventListener('blur', function () {
+    if (!kbHold) return;
+    kbHold = false;
+    if (mode === 1 && !dragging) holdUntil = t + 1;
+  });
   lens.addEventListener('keydown', function (e) {
     var k = e.key, d = 0;
     if (k === 'ArrowLeft' || k === 'ArrowDown') d = -0.02;
@@ -824,8 +893,13 @@ p { margin: 0; text-wrap: pretty; }
     window.addEventListener('resize', present);
   }
   present();
-  // the tag is measured in the web font, so lay out again once it has loaded
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { present(); });
+  // the tag is measured in the web font, so place it again once that has loaded (the tissue and
+  // the running simulation are left as they are)
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+    if (!S || !irr) return;
+    placeTag();
+    if (!running) draw();
+  });
 })();
 </script>
 </body>
