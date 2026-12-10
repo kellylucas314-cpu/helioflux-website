@@ -382,8 +382,19 @@ p { margin: 0; text-wrap: pretty; }
 
   /* Text metrics, measured once per layout so the digits sit in fixed slots (tabular) */
   var clockFont = '', tallyFont = '', labelFont = '', wordFont = '';
-  var clockSlot = 0, clockColon = 0, tallySlot = 0, tallyComma = 0, track = 0;
-  var LAB = { QSENSE: null, LUMINAI: null, 'PHOTONS COUNTED': null, PATTERN: null };
+  var clockSlot = 0, clockColon = 0, tallySlot = 0, tallyComma = 0, track = 0, tallyTwoLine = false;
+  var LAB = { QSENSE: null, LUMINAI: null, 'PHOTONS COUNTED': null, PHOTONS: null, COUNTED: null, PATTERN: null };
+  function fitClock(blockW) {
+    var size = L.clock.nominal, avail = L.tally.right - L.clock.x - blockW - 18, i, w;
+    for (;;) {
+      clockFont = '200 ' + size + 'px ' + DISPLAY;
+      ctx.font = clockFont; clockSlot = 0;
+      for (i = 0; i < 10; i++) { w = ctx.measureText(DIG[i]).width; if (w > clockSlot) clockSlot = w; }
+      clockColon = ctx.measureText(':').width;
+      if (4 * clockSlot + clockColon <= avail || size <= 54) return size;
+      size -= 2;
+    }
+  }
   function measure() {
     tallyFont = '300 ' + L.tally.size + 'px ' + DISPLAY;
     labelFont = '600 ' + L.labelSize + 'px ' + DISPLAY;
@@ -400,16 +411,13 @@ p { margin: 0; text-wrap: pretty; }
       total += track * (key.length - 1);
       LAB[key] = { text: key, w: widths, total: total };
     }
-    /* The clock sits beside the count; on a narrow panel it steps down until both fit with room between */
-    var size = L.clock.nominal;
-    var avail = L.tally.right - L.clock.x - LAB['PHOTONS COUNTED'].total - 18;
-    for (;;) {
-      clockFont = '200 ' + size + 'px ' + DISPLAY;
-      ctx.font = clockFont; clockSlot = 0;
-      for (i = 0; i < 10; i++) { w = ctx.measureText(DIG[i]).width; if (w > clockSlot) clockSlot = w; }
-      clockColon = ctx.measureText(':').width;
-      if (4 * clockSlot + clockColon <= avail || size <= 54) break;
-      size -= 2;
+    /* The clock sits beside the count. On a narrow panel it steps down until both fit with room between, and on
+       the narrowest phones the count's label breaks into two lines so the clock can stay big */
+    tallyTwoLine = false;
+    var size = fitClock(LAB['PHOTONS COUNTED'].total);
+    if (L.phone && size < 64) {
+      tallyTwoLine = true;
+      size = fitClock(Math.max(LAB.PHOTONS.total, LAB.COUNTED.total, 6 * tallySlot + tallyComma));
     }
     L.clock.size = size;
   }
@@ -435,7 +443,12 @@ p { margin: 0; text-wrap: pretty; }
     if (L.phone) hline(0, W, L.divY, RULE); else vline(L.mid, 0, H, RULE);
     label('QSENSE', L.leftX, L.labelY, false);
     label('LUMINAI', L.field.x0, L.rightLabelY, false);
-    label('PHOTONS COUNTED', L.tally.right, L.tally.labelY, true);
+    if (tallyTwoLine) {
+      label('PHOTONS', L.tally.right, L.tally.labelY - L.labelSize * 1.5, true);
+      label('COUNTED', L.tally.right, L.tally.labelY, true);
+    } else {
+      label('PHOTONS COUNTED', L.tally.right, L.tally.labelY, true);
+    }
     hline(L.prog.x0, L.prog.x1, L.prog.y, RULE);
     for (i = 0; i < 3; i++) {
       hline(L.bars.x0, L.bars.x1, L.bars.y[i], RULE);
@@ -615,7 +628,8 @@ p { margin: 0; text-wrap: pretty; }
 
   function resize() {
     var W = Math.round(fig.getBoundingClientRect().width) || 1040;
-    L = layout(W);
+    var parentW = fig.parentNode ? fig.parentNode.clientWidth : W;
+    L = layout(W, Math.max(0, Math.round((W - parentW) / 2)));
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(L.H * dpr);
     canvas.style.height = L.H + 'px';
