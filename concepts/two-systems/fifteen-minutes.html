@@ -551,23 +551,34 @@ p { margin: 0; text-wrap: pretty; }
     vline(f.x0 + p * (f.x1 - f.x0), f.y0, f.y1, CURSOR);
   }
 
+  /* The reading. From 01:00 a soft band follows the cursor through the cloud: the running estimate of the crest,
+     wide and wandering while the counts are few, narrowing as they come in. From 07:00 the curve itself is drawn
+     inside the band and sharpens until it settles at 15:00. */
   function drawCurve(t, p) {
-    if (t < CURVE_FROM) return;
-    var cu = (t - CURVE_FROM) / (SECONDS - CURVE_FROM); if (cu > 1) cu = 1;
-    var unc = Math.pow(1 - cu, 1.6);
+    if (t < HINT_FROM) return;
     var f = L.field, w = f.x1 - f.x0;
     var uEnd = p >= 1 ? 1 : p - .02; if (uEnd <= 0) return;
+    var pre = t < CURVE_FROM;
+    var hint = pre ? (t - HINT_FROM) / (CURVE_FROM - HINT_FROM) : 1;
+    var cu = pre ? 0 : (t - CURVE_FROM) / (SECONDS - CURVE_FROM); if (cu > 1) cu = 1;
+    var unc = Math.pow(1 - cu, 1.6);
+    var wob = pre ? 1 + .5 * (1 - hint) : unc;
     var steps = Math.max(2, Math.floor(w * uEnd / 4));
     ctx.beginPath();
     for (var i = 0; i <= steps; i++) {
-      var u = uEnd * i / steps, e = crest(u) + unc * wobble(u);
+      var u = uEnd * i / steps, e = crest(u) + wob * wobble(u);
       var x = f.x0 + u * w, y = fy(e);
       if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
     }
-    var a = ctx.globalAlpha;
+    var a = ctx.globalAlpha, ramp = (t - HINT_FROM) / 90; if (ramp > 1) ramp = 1;
     ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = CYAN;
-    ctx.globalAlpha = a * .16 * (1 - unc); ctx.lineWidth = 6; ctx.stroke();
-    ctx.globalAlpha = a * (.35 + .65 * (1 - unc)); ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.globalAlpha = a * ramp * (pre ? .13 : .13 + .03 * (1 - unc));
+    ctx.lineWidth = pre ? 10 + 4 * (1 - hint) : 6 + 4 * unc;
+    ctx.stroke();
+    if (!pre) {
+      var ln = (t - CURVE_FROM) / 40; if (ln > 1) ln = 1;
+      ctx.globalAlpha = a * ln * (.35 + .65 * (1 - unc)); ctx.lineWidth = 1.5; ctx.stroke();
+    }
     ctx.globalAlpha = a;
   }
 
