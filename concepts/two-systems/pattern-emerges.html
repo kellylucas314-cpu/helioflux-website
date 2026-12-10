@@ -290,7 +290,7 @@ p { margin: 0; text-wrap: pretty; }
   const settled = document.createElement('canvas');
   const sctx = settled.getContext('2d');
   const charW = {};
-  let W = 0, H = 0, dpr = 1, phone = false, plotX0 = 0, plotW = 1, plotY0 = 0, plotH = 1, padX = 10;
+  let W = 0, H = 0, dpr = 1, phone = false, plotX0 = 0, plotW = 1, plotY0 = 0, plotH = 1, padX = 10, dotR = 1.2;
   let N = 2500, cycle = 0, clock = 0, landed = 0, lastCompute = -1, computedAt = -1, snap = true;
   let inView = false, paused = reduce, frame = 0, last = 0;
 
@@ -320,9 +320,9 @@ p { margin: 0; text-wrap: pretty; }
     const p1 = r(), p2 = r(), p3 = r(), p4 = r();
     const mid = .5 + (r() - .5) * .08;
     const center = (u) => mid + .15 * (.65 * Math.sin(6.2832 * (1.1 * u + p1)) + .35 * Math.sin(6.2832 * (2.3 * u + p2)));
-    const spread = (u) => .07 * (1 + .25 * Math.sin(6.2832 * (1.7 * u + p3)));
+    const spread = (u) => .065 * (1 + .25 * Math.sin(6.2832 * (1.7 * u + p3)));
     for (let k = 0; k < MAXN; k++) {
-      if (r() < .13) { px[k] = r(); py[k] = .04 + .92 * r(); continue; }
+      if (r() < .11) { px[k] = r(); py[k] = .04 + .92 * r(); continue; }
       let u;
       do { u = r(); } while (r() > .72 + .28 * Math.sin(6.2832 * (1.3 * u + p4)));
       px[k] = u;
@@ -335,14 +335,14 @@ p { margin: 0; text-wrap: pretty; }
 
   function stamp(k) {
     sctx.beginPath();
-    sctx.arc(X(px[k]), Y(py[k]), 1.1, 0, 6.2832);
+    sctx.arc(X(px[k]), Y(py[k]), dotR, 0, 6.2832);
     sctx.fill();
   }
   function restamp() {
     sctx.setTransform(1, 0, 0, 1, 0, 0);
     sctx.clearRect(0, 0, settled.width, settled.height);
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sctx.fillStyle = 'rgba(' + PALE + ',.5)';
+    sctx.fillStyle = 'rgba(' + PALE + ',' + (phone ? .7 : .6) + ')';
     for (let k = 0; k < landed; k++) stamp(k);
   }
   function land(k, withFlash) {
@@ -423,6 +423,7 @@ p { margin: 0; text-wrap: pretty; }
     return w - TRACK;
   }
   function tracked(s, x, y) {
+    measure(s);
     for (let i = 0; i < s.length; i++) { const ch = s[i]; ctx.fillText(ch, x, y); x += charW[ch] + TRACK; }
     return x;
   }
@@ -437,6 +438,7 @@ p { margin: 0; text-wrap: pretty; }
     sctx.setTransform(1, 0, 0, 1, 0, 0);
     sctx.clearRect(0, 0, settled.width, settled.height);
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sctx.fillStyle = 'rgba(' + PALE + ',' + (phone ? .7 : .6) + ')';
   }
 
   function step(dt) {
@@ -485,7 +487,7 @@ p { margin: 0; text-wrap: pretty; }
       const x = fx[i], y = fy[i];
       ctx.globalAlpha = e * e * .4 * fade;
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x, y - 2 - 16 * e); ctx.lineTo(x, y - 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y - 2 - 12 * e); ctx.lineTo(x, y - 2); ctx.stroke();
       ctx.globalAlpha = e * .25 * fade;
       ctx.fillStyle = 'rgb(' + PALE + ')';
       ctx.beginPath(); ctx.arc(x, y, 2.5 + 5 * e, 0, 6.2832); ctx.fill();
@@ -499,9 +501,9 @@ p { margin: 0; text-wrap: pretty; }
       const front = progress;
       ctx.lineWidth = 1;
       ctx.strokeStyle = 'rgba(' + CYAN + ',' + (.16 * fade) + ')';
-      curve(2.9, front); ctx.stroke(); curve(-2.9, front); ctx.stroke();
+      curve(2.6, front); ctx.stroke(); curve(-2.6, front); ctx.stroke();
       ctx.strokeStyle = 'rgba(' + CYAN + ',' + (.32 * fade) + ')';
-      curve(1.6, front); ctx.stroke(); curve(-1.6, front); ctx.stroke();
+      curve(1.5, front); ctx.stroke(); curve(-1.5, front); ctx.stroke();
       ctx.globalAlpha = fade;
       curve(0, front);
       ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(' + CYAN + ',.12)'; ctx.stroke();
@@ -520,7 +522,7 @@ p { margin: 0; text-wrap: pretty; }
         ctx.font = FONT; ctx.textBaseline = 'alphabetic';
         const w = measure(READS);
         const lx = clamp(penX - w / 2, padX, W - padX - w);
-        const ly = Y(penV - 2.9 * penS) - 14;
+        const ly = Y(penV - 2.6 * penS) - 12;
         ctx.globalAlpha = labelA; ctx.fillStyle = 'rgb(' + CYAN + ')';
         tracked(READS, lx, ly);
       }
@@ -532,8 +534,7 @@ p { margin: 0; text-wrap: pretty; }
     const ly = Math.round(plotY0 + plotH) + 22;
     ctx.fillStyle = 'rgba(255,255,255,.88)';
     let x = tracked(QSENSE, plotX0, ly);
-    measure(' ');
-    x += charW[' '] + TRACK;
+    x += measure(' ') + TRACK * 2;
     ctx.fillStyle = 'rgb(' + CYAN + ')';
     tracked(COUNTS, x, ly);
   }
@@ -545,6 +546,7 @@ p { margin: 0; text-wrap: pretty; }
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     settled.width = canvas.width; settled.height = canvas.height;
     phone = W < 600;
+    dotR = phone ? 1.35 : 1.2;
     padX = phone ? 20 : 10;
     plotX0 = padX; plotW = W - padX * 2;
     plotY0 = phone ? 26 : 30; plotH = H - plotY0 - 34;
