@@ -346,6 +346,7 @@ p { margin: 0; text-wrap: pretty; }
   var FADE = 24;                       // px of fade at the left edge of each train
   var N_SPECK = 9;
   var TWO_PI = Math.PI * 2;
+  var DOTS = [1, 4], NODASH = [];
 
   // geometry
   var W = 0, H = 0, dpr = 1, Z = {}, coreR = 30, spriteR = 100, sprite = null, fades = [];
@@ -485,14 +486,14 @@ p { margin: 0; text-wrap: pretty; }
       ctx.globalAlpha = 1;
     }
     // three class bars: each color's share of the photons on screen; the three add up the same for both samples
-    var expected = RATE * (z.w / SPEED), by = Math.round(z.y + z.h * 0.6);
+    var expected = RATE * (z.w / SPEED + 0.5), by = Math.round(z.y + z.h * 0.6);
     for (c = 0; c < 3; c++) {
-      var len = S.bars[c] / expected * z.w * 0.92;
+      var len = S.bars[c] / expected * z.w * 0.9;
       if (len > z.w) len = z.w;
       ctx.fillStyle = COLORS[c];
       ctx.fillRect(z.x, by + c * 10, len, 4);
     }
-    ctx.fillStyle = fade; ctx.fillRect(z.x, z.y, FADE, z.h);
+    ctx.fillStyle = fade; ctx.fillRect(z.x, z.y, FADE, z.h * 0.5);
   }
 
   function trace(S, z, bursty, fade) {
@@ -521,10 +522,22 @@ p { margin: 0; text-wrap: pretty; }
     ctx.beginPath();
     for (i = 0; i <= 20; i++) { px = Math.round(z.x + z.w * i / 20) + 0.5; var th = i % 5 ? 3 : 5; ctx.moveTo(px, gy - th); ctx.lineTo(px, gy + th); }
     ctx.stroke();
+    // each light is read down to the gauge; the two readings meet at one point
+    ctx.strokeStyle = 'rgba(255,255,255,.28)';
+    ctx.setLineDash(DOTS);
+    for (i = 0; i < 2; i++) {
+      var dz = Z[i ? 'disc-b' : 'disc-a'];
+      px = z.x + z.w * (0.5 + (src[i].ema - 1) * 0.3);
+      ctx.beginPath();
+      ctx.moveTo(dz.x + dz.w / 2, dz.y + dz.h / 2 + coreR * 2.2);
+      ctx.lineTo(px, gy - 12);
+      ctx.stroke();
+    }
+    ctx.setLineDash(NODASH);
     // one marker per sample, from above and from below, at the same reading
     ctx.fillStyle = 'rgba(255,255,255,.92)';
     for (i = 0; i < 2; i++) {
-      px = z.x + z.w * (0.62 + (src[i].ema - 1) * 0.3);
+      px = z.x + z.w * (0.5 + (src[i].ema - 1) * 0.3);
       var d = i ? 1 : -1;
       ctx.beginPath();
       ctx.moveTo(px, gy + d * 2);
@@ -576,7 +589,7 @@ p { margin: 0; text-wrap: pretty; }
       Z[k] = { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height };
     }
     var d = Z['disc-a'];
-    coreR = Math.min(d.w, d.h) * 0.14;
+    coreR = Math.min(d.w, d.h) * 0.16;
     spriteR = coreR * 3.3;
     WIN = Math.max(Z['q-a'].w, Z['q-b'].w) / SPEED;
     fades = [fadeFor(Z['q-a']), fadeFor(Z['q-b']), fadeFor(Z['l-a']), fadeFor(Z['l-b'])];
