@@ -213,7 +213,7 @@ p { margin: 0; text-wrap: pretty; }
       <div class="home-two-systems" id="two-systems">
         <h3 class="home-systems-title" id="systems-title">Two systems. <span class="soft">One signal.</span></h3>
         <figure class="signal-path__art" data-fifteen>
-          <canvas role="img" aria-label="A fifteen minute scan compressed to a few seconds. On the left QSense runs a clock from 00:00 to 15:00 while its photon count climbs to about 420,000 across three color channels. On the right LuminAI plots each photon by time and color, and from seven minutes in draws a curve through the crest of the cloud that settles into one steady pattern."></canvas>
+          <canvas role="img" aria-label="A fifteen minute scan compressed to a few seconds. On the left QSense runs a clock from 00:00 to 15:00 while its photon count climbs to about 420,000 across three color channels. On the right LuminAI plots each photon by time and color, traces the crest of the cloud as it builds, and from seven minutes in draws a curve through it that settles into one steady pattern."></canvas>
           <button class="pause" type="button" aria-pressed="false">Pause animation</button>
           <figcaption>A scan, compressed. About fifteen minutes in the dark.</figcaption>
         </figure>
@@ -288,7 +288,8 @@ p { margin: 0; text-wrap: pretty; }
 
   var SCAN = 14, HOLD = 4, FADE = 1, LOOP = SCAN + HOLD + FADE;
   var SECONDS = 900, PHOTONS = 420000, N = 2200;
-  var CURVE_FROM = 420;
+  var CURVE_FROM = 420;   /* 07:00: the curve itself is drawn */
+  var HINT_FROM = 60;     /* 01:00: before that, a soft band shows where the crest seems to be */
   var TICK_RATE = 22;
   var DIG = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
@@ -356,25 +357,27 @@ p { margin: 0; text-wrap: pretty; }
       o.ticks = { x0: 0, x1: lRight, base: 392 * s, hmax: 16 * s };
       o.tickSpeed = 90 * s;
       o.rightLabelY = o.labelY;
-      o.field = { x0: rx0, x1: W, y0: 70 * s, y1: 320 * s };
-      o.readout = { x: rx0, labelY: 362 * s, y: 400 * s, size: 28 * s };
+      o.field = { x0: rx0, x1: W, y0: 70 * s, y1: 320 * s, rule: true };
+      o.readout = { x: rx0, labelY: 362 * s, y: 400 * s, size: 28 * s, inline: false };
       o.dotR = 1.2 * Math.max(.85, s);
     } else {
-      /* Stacked. The rules run the full width; the content keeps to the page's gutter when the figure bleeds past it */
+      /* Stacked, and kept tight so the LuminAI half sits as high as it can. The rules run the full width; the
+         content keeps to the page's gutter when the figure bleeds past it. The reading sits on the LuminAI label
+         row, right aligned, so the field needs no room reserved under it */
       var pad = bleed, right = W - pad;
-      o.s = 1; o.H = 606;
+      o.s = 1; o.H = 492;
       o.leftX = pad;
-      o.labelSize = 11; o.labelY = 30;
-      o.clock = { x: pad, y: 104, size: 72, nominal: 72 };
-      o.tally = { right: right, y: 104, size: 24, labelY: 68 };
-      o.prog = { x0: pad, x1: right, y: 128 };
-      o.bars = { x0: pad + 18, x1: right, dotX: pad + 3.5, y: [156, 180, 204] };
-      o.ticks = { x0: pad, x1: right, base: 250, hmax: 14 };
+      o.labelSize = 11; o.labelY = 28;
+      o.clock = { x: pad, y: 96, size: 72, nominal: 72 };
+      o.tally = { right: right, y: 96, size: 24, labelY: 62 };
+      o.prog = { x0: pad, x1: right, y: 118 };
+      o.bars = { x0: pad + 18, x1: right, dotX: pad + 3.5, y: [142, 162, 182] };
+      o.ticks = { x0: pad, x1: right, base: 220, hmax: 14 };
       o.tickSpeed = 80;
-      o.divY = 276;
-      o.rightLabelY = 306;
-      o.field = { x0: pad, x1: right, y0: 330, y1: 510 };
-      o.readout = { x: pad, labelY: 546, y: 580, size: 26 };
+      o.divY = 244;
+      o.rightLabelY = 272;
+      o.field = { x0: pad, x1: right, y0: 292, y1: 468, rule: false };
+      o.readout = { x: right, labelY: 272, y: 272, size: 22, inline: true };
       o.dotR = 1.1;
     }
     return o;
