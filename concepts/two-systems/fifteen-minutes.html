@@ -385,7 +385,7 @@ p { margin: 0; text-wrap: pretty; }
   var clockSlot = 0, clockColon = 0, tallySlot = 0, tallyComma = 0, track = 0, tallyTwoLine = false;
   var LAB = { QSENSE: null, LUMINAI: null, 'PHOTONS COUNTED': null, PHOTONS: null, COUNTED: null, PATTERN: null };
   function fitClock(blockW) {
-    var size = L.clock.nominal, avail = L.tally.right - L.clock.x - blockW - 18, i, w;
+    var size = L.clock.nominal, avail = L.tally.right - L.clock.x - blockW - 26, i, w;
     for (;;) {
       clockFont = '200 ' + size + 'px ' + DISPLAY;
       ctx.font = clockFont; clockSlot = 0;
@@ -686,10 +686,12 @@ p { margin: 0; text-wrap: pretty; }
   if (doc.fonts && doc.fonts.addEventListener) {
     doc.fonts.addEventListener('loadingdone', function () { measure(); if (!raf) { if (stillMode) still(); else draw(loopT); } });
   }
-  reduce.addEventListener('change', function () {
+  function onMotionChange() {
     if (reduce.matches) { stillMode = true; setPaused(true); still(); }
     else { stillMode = false; loopT = 0; resetRun(); setPaused(false); }
-  });
+  }
+  if (reduce.addEventListener) reduce.addEventListener('change', onMotionChange);
+  else if (reduce.addListener) reduce.addListener(onMotionChange);
 })();
 </script>
 </body>
